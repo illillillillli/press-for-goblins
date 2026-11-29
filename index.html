@@ -946,11 +946,8 @@
         gap: 8px;
       }
 
-      #screen-hero .hero .body {
-        margin-top: 16px;
-      }
-
-      #screen-hero .hero p {
+      #screen-hero .hero p,
+      #screen-about .about-contact-line {
         font-size: 19px;
         line-height: 1.7;
       }
@@ -1108,10 +1105,6 @@
         margin-bottom: 0;
       }
 
-      .hero .body {
-        margin-top: 24px;
-      }
-
     }
     .hero .contact-rule {
       opacity: 0;
@@ -1126,7 +1119,6 @@
     }
 
     .hero .body {
-      margin-top: 16px;
       opacity: 0;
       transition: opacity 0.48s ease;
       transition-delay: 0s;
@@ -1148,26 +1140,24 @@
       transition: none;
     }
 
-    .hero p {
-      font-size: clamp(0.95rem, 1.6svh, 1.1rem);
-      /* *body text size - matches form input scale */
-      line-height: 2;
+    /* home and mail share body typography; viewport rules adjust both together. */
+    .hero p,
+    .about-contact-line {
+      font-family: inherit;
+      font-size: var(--reading-size);
+      line-height: var(--reading-leading);
       color: var(--text-primary);
     }
 
     @media (max-width: 600px) {
-      .hero p {
-        font-size: 16px;
-        line-height: 1.9;
-      }
-
       .hero .body {
         text-align: left;
         align-self: flex-start;
       }
     }
 
-    .hero p+p {
+    .hero p+p,
+    .tab-body-col > p+p {
       margin-top: 16px;
     }
 
@@ -2688,10 +2678,6 @@
       margin-top: 0;
     }
 
-    #about-contact-line-2 {
-      margin-top: var(--sp-4);
-    }
-
     /* text content column - matches .hero .body max-width so all tabs share the same left edge */
     .tab-body-col {
       max-width: var(--content-width);
@@ -2700,8 +2686,18 @@
       display: flex;
       flex-direction: column;
       gap: 0;
+
+    }
+
+    /* one body interval beneath the fixed principal divider at every viewport.
+       the content wrapper owns this space, without a second parent padding. */
+    .hero .body,
+    .tab-body-col {
       margin-top: var(--sp-4);
-      /* one shared group interval below the top divider */
+    }
+
+    .principal-header-slot + .tab-hero {
+      padding-top: 0;
     }
 
     /* portfolio body spacing */
@@ -2726,11 +2722,6 @@
     @media (max-width: 600px) {
       .bottom-rule {
         margin: var(--mobile-space-group) 0 var(--mobile-space-section);
-      }
-
-      /* compensate: zero top margin so body lands same as home */
-      .tab-hero>.tab-body-col {
-        margin-top: 0;
       }
 
       .tab-hero {
@@ -2852,14 +2843,9 @@
 
     /* oscar wilde / contact line */
     .about-contact-line {
-      font-family: "Courier New", monospace;
-      font-size: clamp(0.95rem, 1.6svh, 1.1rem);
-      line-height: 2;
-      color: var(--text-primary);
       text-align: left;
       margin: 0;
       opacity: 0;
-      max-width: 72ch;
     }
 
     /* rune row: its own block so it can't force sibling text wider than viewport */
@@ -3136,11 +3122,6 @@
         padding-bottom: 32px;
       }
 
-      .hero .body,
-      .tab-body-col {
-        margin-top: 20px;
-      }
-
       .hero .contact-rule,
       .tab-hero>.contact-rule {
         margin-block: var(--mobile-space-group) 0;
@@ -3198,11 +3179,6 @@
         margin-top: var(--mobile-space-group);
       }
 
-      .hero .body,
-      .tab-body-col {
-        margin-top: var(--mobile-space-group);
-      }
-
       .tab-hero {
         gap: 0;
         padding-top: var(--mobile-space-group);
@@ -3213,19 +3189,11 @@
         gap: 0;
       }
 
-      .tab-hero > .tab-body-col {
-        margin-top: 0;
-      }
-
       #about-contact-line,
       #port-body-1,
       #port-body-2 {
         margin-top: 0;
         margin-bottom: 0;
-      }
-
-      #about-contact-line-2 {
-        margin: var(--mobile-space-group) 0 0;
       }
 
       #about-rune-row {
@@ -3468,8 +3436,7 @@
         <div class="principal-header-slot" data-principal-view="portfolio"></div>
         <div class="tab-hero" id="about-hero">
           <div class="tab-body-col">
-            <p class="about-contact-line" id="about-contact-line-2">they like big questions, oscar wilde and npcs with
-              memorable dialogue (that's you).</p>
+            <p class="about-contact-line" id="about-contact-line-2">want to speak to the goblins? they are working on things. irl events. thoughts on the creative industries. talks with authors, artists, game developers and other interesting humans. they like big questions, Oscar Wilde, npcs with memorable dialogue (that's you).</p>
             <div class="about-rune-row" id="about-rune-row" style="position:relative;">
               <span style="display:inline-block;white-space:nowrap;">
                 <a href="mailto:hello@pressforgoblins.com" id="pfg-email-link"
