@@ -177,7 +177,7 @@
       /* main body text - almost white */
       --text-secondary: rgba(255, 255, 255, 0.55);
       /* secondary text. quieter. */
-      --text-muted: rgba(255, 255, 255, 0.35);
+      --text-muted: rgba(255, 255, 255, 0.48);
       /* barely there. for labels and things that should be subtle. */
       --text-ghost: rgba(255, 255, 255, 0.14);
       /* almost invisible. kept in reserve. */
@@ -565,9 +565,9 @@
 
     /* compact-landscape: tighter body text to save vertical space on short screens.
        line-height reduced from 2→1.7, max-width clamped so text doesn't sprawl on 800px-wide short screens. */
-    body.compact-landscape .hero p {
+    body.compact-landscape :is(.hero p, .about-contact-line, .reading-paragraph) {
       line-height: 1.7;
-      font-size: clamp(0.85rem, 1.4svh, 1rem);
+      font-size: max(18px, 1rem);
     }
 
     body.compact-landscape .hero .body {
@@ -577,13 +577,6 @@
     /* compact-landscape: shrink nav shadow so it doesn't eat as much content at the bottom */
     body.compact-landscape .nav-shadow {
       height: 60px;
-    }
-
-    /* compact-landscape: nav auto-hides when idle (JS adds .cl-hidden); slides back in on scroll/touch */
-    body.compact-landscape .footer-nav.cl-hidden {
-      transform: translateX(-50%) translateY(75px);
-      opacity: 0;
-      pointer-events: none;
     }
 
     .eyes svg {
@@ -803,8 +796,6 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      opacity: 0;
-      transition: opacity 0.2s ease;
       z-index: 1;
     }
 
@@ -947,23 +938,18 @@
       }
 
       #screen-hero .hero p,
-      #screen-about .about-contact-line {
+      .screen :is(.about-contact-line, .reading-paragraph) {
         font-size: 19px;
         line-height: 1.7;
       }
 
-      #screen-hero .hero p + p {
+      #screen-hero .hero p + p,
+      .screen .tab-body-col > p + p {
         margin-top: 8px;
       }
 
       #screen-hero .cta {
         padding-block: 8px;
-      }
-    }
-
-    @media (min-width: 601px) and (max-width: 900px) and (min-height: 900px) {
-      body.home-active #screen-hero {
-        overflow-y: hidden;
       }
     }
 
@@ -1005,7 +991,7 @@
     }
 
     .principal-title-envelope {
-      height: var(--principal-title-height);
+      min-height: var(--principal-title-height);
       display: flex;
       align-items: center;
     }
@@ -1034,6 +1020,8 @@
       display: block;
       white-space: nowrap;
     }
+
+    .principal-title[data-variant="single"] .principal-title-line { white-space: normal; overflow-wrap: anywhere; }
 
     .principal-title-line:empty {
       display: none;
@@ -1142,7 +1130,7 @@
 
     /* home and mail share body typography; viewport rules adjust both together. */
     .hero p,
-    .about-contact-line {
+    :is(.about-contact-line, .reading-paragraph) {
       font-family: inherit;
       font-size: var(--reading-size);
       line-height: var(--reading-leading);
@@ -1657,7 +1645,7 @@
     .term-user:hover .term-rewind-icon.materialised {
       opacity: 1;
       filter: brightness(1.25);
-      transform: rotate(calc(var(--rot, -200deg) - 10deg));
+      transform: rotate(calc(var(--rot, 0deg) - 10deg));
       transition: opacity 120ms ease, filter 120ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1931,12 +1919,6 @@
     .term-input-field:focus-visible {
       background: var(--input-bg-focus);
       outline: none;
-    }
-
-    /* subtle highlight when focused */
-    .term-input-field::placeholder {
-      color: rgba(255, 255, 255, 0.25);
-      font-style: normal;
     }
 
     textarea.term-input-field {
@@ -2354,7 +2336,7 @@
 
     /* ═══════════════════════════════════════════════════════
    [footer-nav] always at the bottom ofc. home; about; portfolio.
-   active page gets a green dot. nav slides down on mobile scroll.
+   active page gets a green dot. the dock remains reachable throughout scrolling.
    ═══════════════════════════════════════════════════════ */
     .footer-nav {
       position: fixed;
@@ -2368,11 +2350,6 @@
       padding: 0 2rem;
       z-index: 3;
       transition: transform 0.3s ease, opacity 0.3s ease;
-    }
-
-    .footer-nav.hidden {
-      transform: translateX(-50%) translateY(75px);
-      opacity: 0;
     }
 
     .footer-nav .nav-item {
@@ -2416,10 +2393,7 @@
       pointer-events: none;
     }
 
-    .footer-nav .nav-btn[aria-current="page"] {
-      cursor: default;
-      pointer-events: none;
-    }
+
 
     .footer-nav img {
       width: 48px;
@@ -2779,10 +2753,10 @@
       outline: none;
       /* A touch beginning on the artwork belongs to the artwork. safari must
          know this before touchstart, not after native scrolling has begun. */
-      touch-action: none;
+      touch-action: pinch-zoom;
     }
 
-    #linkedin-ascii-link.touch-art-mode { touch-action: none; }
+    #linkedin-ascii-link.touch-art-mode { touch-action: pinch-zoom; }
 
     #linkedin-ascii-link.is-unlocked { touch-action: manipulation; }
 
@@ -3038,7 +3012,7 @@
       .tab-body,
       .port-body-p,
       #port-hero .port-body-p,
-      .about-contact-line,
+      :is(.about-contact-line, .reading-paragraph),
       .term-line {
         font-size: 20px;
         line-height: 1.6;
@@ -3048,7 +3022,7 @@
       .tab-body,
       .port-body-p,
       #port-hero .port-body-p,
-      .about-contact-line {
+      :is(.about-contact-line, .reading-paragraph) {
         max-width: 34ch;
       }
 
@@ -3082,7 +3056,6 @@
       body.mobile-keyboard-open .eyes,
       body.mobile-keyboard-open .eyes-blocker,
       body.mobile-keyboard-open .eyes-shadow,
-      body.mobile-keyboard-open .footer-nav,
       body.mobile-keyboard-open .nav-shadow {
         opacity: 0 !important;
         visibility: hidden !important;
@@ -3107,7 +3080,7 @@
          dead zone for useful context. this is what lets a question and its
          answer field coexist above even the taller iOS autofill keyboard. */
       body.mobile-keyboard-open .screen.is-active {
-        padding-top: max(16px, env(safe-area-inset-top)) !important;
+        padding-top: max(76px, env(safe-area-inset-top)) !important;
         padding-bottom: 16px !important;
       }
 
@@ -3155,7 +3128,7 @@
       .tab-body,
       .port-body-p,
       #port-hero .port-body-p,
-      .about-contact-line {
+      :is(.about-contact-line, .reading-paragraph) {
         font-size: var(--reading-size);
         line-height: var(--reading-leading);
       }
@@ -3223,6 +3196,115 @@
       }
 
     }
+    /* Shared reading tabs use the existing home and contact metrics. */
+    .screen { scroll-padding-block: 20vh max(100px, 15vh); }
+    .reading-paragraph { text-align: left; overflow-wrap: anywhere; }
+    .screen[data-destination] { justify-content: flex-start; align-items: center; }
+    .footer-nav .nav-btn:focus-visible, .term-user:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+    @media (forced-colors: active) {
+      .footer-nav .nav-btn img { opacity: 0; }
+      .footer-nav .nav-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        forced-color-adjust: none;
+        background: ButtonText;
+        mask: var(--nav-image) center / contain no-repeat;
+        -webkit-mask: var(--nav-image) center / contain no-repeat;
+      }
+      .footer-nav .active-dot { forced-color-adjust: none; background: ButtonText; }
+    }
+    @media (max-width: 600px) {
+      body.mobile-keyboard-open .footer-nav {
+        top: var(--mobile-keyboard-visible-top, 0px);
+        bottom: auto;
+        background: var(--bg, #000);
+      }
+      .about-address, #pfg-decoded-email { font-size: 18px; }
+      .hero .cta { max-width: 100%; }
+    }
+    @media (max-width: 390px) {
+      .cta-latin { white-space: normal; text-wrap: balance; }
+      .cta-runes { flex-direction: column; }
+      .cta-runes > .cta-word-line { display: flex; align-items: center; height: 1.6em; }
+      .cta-runes > .pfg-rune-spacer { display: none; }
+      .cta-latin .cta-word-line { display: block; }
+    }
+    @media (min-width: 391px) {
+      .cta-runes > .cta-word-line { display: contents; }
+    }
+    @media (max-height: 520px) {
+      body:not(.mobile-keyboard-open) .page { height: 100vh; height: 100dvh; }
+      .screen[data-destination] { padding-bottom: max(108px, env(safe-area-inset-bottom)); }
+      body .stage, body.compact-landscape .stage {
+        -webkit-mask-image: linear-gradient(to bottom, transparent, black 9%, black calc(100% - 76px), transparent calc(100% - 52px));
+        mask-image: linear-gradient(to bottom, transparent, black 9%, black calc(100% - 76px), transparent calc(100% - 52px));
+      }
+      .screen { scroll-padding-block: 10vh 80px; }
+    }
+    /* Keep the editable scroll surface out of a full-page compositing mask.
+       The eyes and footer paint their fades independently of the focused field. */
+    body[data-mobile-zoom] .stage,
+    body.terminal-active .stage {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .page, .terminal-screen { overflow: clip; }
+    body.terminal-active .eyes-shadow {
+      --enquiry-fade-start: 192px;
+      height: calc(var(--enquiry-fade-start) + 32px);
+      background: linear-gradient(to bottom, #000 var(--enquiry-fade-start), transparent);
+    }
+    body.terminal-active .nav-shadow {
+      height: var(--mobile-mist-bottom-depth, 184px);
+      background: linear-gradient(to top, #000 var(--mobile-mist-dock-zero-depth, 52px), transparent);
+    }
+    @media (max-width: 600px) {
+      body.terminal-active .eyes-shadow { --enquiry-fade-start: 164px; }
+      body.terminal-active .nav-shadow { height: 120px; }
+    }
+
+    @media (min-width: 1000px) and (min-height: 650px) {
+      :root {
+        font-size: clamp(20px, 1.44vw, 23px);
+        --reading-size: 1rem;
+        --content-width: clamp(820px, 64vw, 995px);
+        --reading-leading: 1.65;
+      }
+      .terminal { max-width: 36rem; }
+      .term-line, .term-option, .term-input-field, .hero p, .reading-paragraph,
+      .about-contact-line, .tab-body, #port-hero .port-body-p { font-size: 1rem; }
+      .footer-nav { max-width: 45rem; }
+      .footer-nav img { width: 3.2rem; height: 3.2rem; }
+      body .worldglass { font-size: 1rem; }
+    }
+    #about-hero .tab-body-col > p { margin: 0 0 1em; }
+    #about-hero #about-address { text-align: left; color: var(--text-primary); font-size: var(--reading-size); }
+    #about-address span { display: block; }
+    #about-address span::after { content: none; }
+    #about-hero #about-contact-line-2, #about-hero p.about-email-intro { margin-bottom: 0; line-height: 1.3; }
+    #about-hero #about-address { margin-top: 0; line-height: 1.6; font-weight: 400; color: #fff; -webkit-text-stroke: .25px currentColor; }
+    #about-hero #pfg-email-link { align-items: flex-start !important; font: inherit; }
+    #about-hero #about-rune-row { font-size: var(--reading-size); font-family: "Courier New", Courier, monospace; line-height: 1.3; }
+    #about-hero #about-rune-row { align-items: flex-start; }
+    #about-hero #about-rune-row { justify-content: flex-start; text-align: left; margin-top: 0; }
+    #about-hero #about-rune-row { container-type:inline-size; width:100%; line-height:1.6; }
+    #about-rune-row > span:first-child { display:flex !important; }
+    #about-hero #pfg-email-link { line-height:inherit !important; }
+    #pfg-email-rune { position:relative; height:1.6em; color:#74c58d; font-weight:400; -webkit-text-stroke:.25px currentColor; letter-spacing:normal; }
+    #about-rune-row.ready #pfg-email-link.pfg-decoded { animation:none; opacity:1; }
+    #about-hero #about-contact-line-2 { margin-bottom:.25em; }
+    #about-rune-row > span:first-child { flex-wrap:wrap; align-items:flex-start; column-gap:2ch; }
+    #about-rune-row #pfg-copied-ann-slot { position:static !important; transform:none !important; width:auto; height:1.6em; }
+    #pfg-copied-ann-slot .pfg-copied-ann { width:3em !important; height:1.4em !important; }
+    #about-hero #about-rune-row { font:inherit; font-size:var(--reading-size); letter-spacing:.06em; }
+    #about-hero #pfg-email-rune { font:inherit; letter-spacing:inherit; -webkit-text-stroke:0; }
+    #about-rune-row.ready #pfg-email-link.email-ready { animation:breathe 3.6s ease-in-out -1.8s infinite; }
+    @media(prefers-reduced-motion:reduce) { #about-rune-row.ready #pfg-email-link.email-ready { animation:none; } }
+    #about-rune-row.ready #pfg-email-link.email-translating { animation:none !important; transform:none !important; opacity:1; }
   </style>
   <link rel="stylesheet" href="assets/worldglass/worldglass.css?v=20260912-8">
 </head>
@@ -3346,7 +3428,7 @@
          [hero-html] the landing screen. title + intro copy + cta.
          do not change the copy - it's locked.
          - -->
-      <section class="screen is-active" id="screen-hero" data-screen-label="01 Hero" aria-label="home"
+      <section class="screen is-active" id="screen-hero" data-destination="home" data-nav-order="2" data-nav-icon="home-nav" data-screen-label="01 Hero" aria-label="home"
         aria-hidden="false" tabindex="-1">
         <div class="principal-header-slot" data-principal-view="home"></div>
         <div class="hero" id="hero">
@@ -3400,7 +3482,7 @@
           <!-- the press for goblins button functions as a late-stage title card, a cta and a pun. a true triple threat. -->
           <div class="cta-wrap">
             <button class="cta" id="cta" aria-label="press for goblins">
-              <span class="cta-latin">press for goblins</span>
+              <span class="cta-latin"><span class="cta-word-line">press for</span> <span class="cta-word-line">goblins</span></span>
               <span class="cta-runes" aria-hidden="true"></span>
             </button>
           </div>
@@ -3416,6 +3498,7 @@
       <section class="screen terminal-screen" id="screen-term" data-screen-label="02 Terminal"
         aria-label="press for goblins enquiry" aria-hidden="true" tabindex="-1" inert>
         <div class="terminal" id="terminal">
+          <span class="sr-only" role="status" id="query-status"></span>
           <div id="termOut"></div>
         </div>
       </section>
@@ -3431,23 +3514,30 @@
       <!-- -
          [portfolio-html] the portfolio screen. title and body fade and glitch in on arrival.
          - -->
-      <section class="screen" id="screen-about" data-screen-label="05 portfolio" aria-label="mail the goblins"
+      <section class="screen" id="screen-about" data-destination="portfolio" data-nav-order="3" data-nav-icon="mail-nav" data-screen-label="05 portfolio" aria-label="mail the goblins"
         aria-hidden="true" tabindex="-1" inert>
         <div class="principal-header-slot" data-principal-view="portfolio"></div>
         <div class="tab-hero" id="about-hero">
           <div class="tab-body-col">
-            <p class="about-contact-line" id="about-contact-line-2">want to speak to the goblins? they are working on things. irl events. notes on the industry. talks with authors, artists, game developers and other interesting humans. they like big questions, Oscar Wilde and npcs with memorable dialogue (that's you).</p>
+            <p class="about-contact-line" id="about-contact-line">we are working on things. irl events. notes on the industry. talks with authors, artists, game developers and other interesting humans. they like big questions, Oscar Wilde and npcs with memorable dialogue (that's you).</p>
+            <p class="about-contact-line" id="about-contact-line-2">the goblins are fond of letters:</p>
+          <p class="about-address" id="about-address" data-nosnippet>
+            <span>Press for Goblins</span>
+            <span>5th Floor, 167-169 Great Portland St</span>
+            <span>London W1W 5PF</span>
+          </p>
+            <p class="reading-paragraph about-email-intro">noah thinks email is fine:</p>
             <div class="about-rune-row" id="about-rune-row" style="position:relative;">
               <span style="display:inline-block;white-space:nowrap;">
-                <a href="mailto:hello@pressforgoblins.com" id="pfg-email-link"
+                <a href="mailto:hello@pressforgoblins.com" id="pfg-email-link" aria-label="decode the email address"
                   style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1;"><span
-                    id="pfg-email-rune" style="display:inline-flex;align-items:center;gap:0;"></span></a>
+                    id="pfg-email-rune" style="display:inline-flex;align-items:center;gap:0;"></span></a><span id="pfg-copied-ann-slot"></span>
               </span>
               <span id="pfg-decoded-email" aria-hidden="true"></span>
             </div>
           </div>
           <!-- [copied-slot] zero-flow overlay positioned near the rune row; never moves the divider -->
-          <div id="pfg-copied-ann-slot" style="pointer-events:none;"></div>
+
           <span class="contact-rule bottom-rule"></span>
           <div id="about-social">
             <a href="https://www.linkedin.com/in/noahgrey/" id="linkedin-ascii-link" rel="noopener noreferrer"
@@ -3455,18 +3545,14 @@
               <pre id="ascii-output"></pre>
             </a>
           </div>
-          <p class="about-address" id="about-address" data-nosnippet>
-            <span>Press for Goblins<sup class="pfg-tm">®</sup></span>
-            <span>167-169 Great Portland St</span>
-            <span>London W1W 5PF</span>
-          </p>
+
         </div>
       </section>
 
       <!-- -
          [worldglass-html] the globe screen has no text header: the globe owns the canvas.
          - -->
-      <section class="screen" id="screen-portfolio" data-screen-label="06 worldglass" aria-label="worldglass"
+      <section class="screen" id="screen-portfolio" data-destination="worldglass" data-nav-order="1" data-nav-icon="worldglass" data-screen-label="06 worldglass" aria-label="worldglass"
         aria-hidden="true" tabindex="-1" inert>
         <div class="tab-hero" id="port-hero">
           <div id="worldglass-mount"></div>
@@ -3480,24 +3566,12 @@
 
   <!-- [footer-nav] worldglass left, home centre, portfolio right. JS sets aria-current + active-dot. -->
   <nav class="footer-nav" aria-label="main navigation">
-    <div class="nav-item" id="nav-worldglass">
-      <button class="nav-btn" data-tab="worldglass" aria-label="worldglass">
-        <img src="assets/images/worldglass.svg?v=20260913-1" alt="worldglass">
-      </button>
-      <div class="active-dot" id="nav-dot-worldglass" style="display:none"></div>
-    </div>
-    <div class="nav-item" id="nav-home">
-      <button class="nav-btn" data-tab="home" aria-label="home">
-        <img src="assets/images/home-nav.svg?v=20260913-1" alt="home">
-      </button>
-      <div class="active-dot" id="nav-dot-home"></div>
-    </div>
-    <div class="nav-item" id="nav-portfolio">
-      <button class="nav-btn" data-tab="portfolio" aria-label="mail the goblins">
-        <img src="assets/images/portfolio-nav.svg?v=20260913-1" alt="portfolio">
-      </button>
-      <div class="active-dot" id="nav-dot-portfolio" style="display:none"></div>
-    </div>
+    <template id="nav-item-template">
+      <div class="nav-item">
+        <button type="button" class="nav-btn"><img alt=""></button>
+        <div class="active-dot" aria-hidden="true"></div>
+      </div>
+    </template>
   </nav>
   <div class="nav-shadow"></div>
   <div class="eyes-shadow"></div>
@@ -3508,13 +3582,33 @@
     /* [screen-state] one owner for what is visible, interactive, exposed to
        assistive technology and allowed to hold focus. the void may obscure
        content visually; application state itself must never become ambiguous. */
-    const APP_SCREEN_IDS = Object.freeze([
-      'screen-hero',
-      'screen-about',
-      'screen-portfolio',
-      'screen-term',
-      'screen-receipt'
-    ]);
+    /* A new reading tab needs only one template with its approved content and icon. */
+    document.querySelectorAll('template[data-reading-tab]').forEach(function (content) {
+      const section = document.createElement('section');
+      const key = content.dataset.readingTab;
+      section.id = 'screen-' + key;
+      section.className = 'screen';
+      section.dataset.destination = key;
+      section.dataset.navIcon = content.dataset.navIcon;
+      section.dataset.navOrder = content.dataset.navOrder;
+      section.setAttribute('aria-label', content.dataset.title);
+      section.setAttribute('aria-hidden', 'true');
+      section.tabIndex = -1;
+      section.setAttribute('inert', '');
+      const slot = document.createElement('div');
+      slot.className = 'principal-header-slot';
+      slot.dataset.principalView = key;
+      const hero = document.createElement('div');
+      hero.className = 'tab-hero';
+      const body = document.createElement('div');
+      body.className = 'tab-body-col';
+      body.append(content.content.cloneNode(true));
+      body.querySelectorAll('p').forEach(p => p.classList.add('reading-paragraph'));
+      hero.append(body);
+      section.append(slot, hero);
+      content.replaceWith(section);
+    });
+    const APP_SCREEN_IDS = Array.from(document.querySelectorAll('.stage .screen'), screen => screen.id);
 
     function focusScreenContext(screen) {
       if (!screen) return;
@@ -3644,32 +3738,38 @@
     var hasSubmitted = false;
     var terminalPaused = false;
     (function () {
-      var page = document.querySelector('.page');
       /* one source of principal-view identity. legacy maps below are derived, never hand-copied. */
-      var PRINCIPAL_VIEWS = {
-        home: {
-          screen: 'screen-hero', hash: '', nav: 'home', variant: 'home',
-          titleLines: ['definitely not three', 'goblins in a trenchcoat'],
-          mobileTitleLines: ['definitely not', 'three goblins', 'in a trenchcoat']
-        },
-        portfolio: {
-          screen: 'screen-about', hash: '#portfolio', nav: 'portfolio', variant: 'single',
-          titleLines: ['mail the goblins', '']
-        },
-        worldglass: {
-          screen: 'screen-portfolio', hash: '#worldglass', nav: 'worldglass', variant: 'single',
-          header: false
-        }
-      };
-
-      var TAB_SCREENS = {};
-      var DOTS = {};
-      var BTNS = {};
-      Object.keys(PRINCIPAL_VIEWS).forEach(function (key) {
-        var view = PRINCIPAL_VIEWS[key];
-        TAB_SCREENS[key] = view.screen;
-        DOTS[key] = document.getElementById('nav-dot-' + view.nav);
-        BTNS[key] = document.querySelector('[data-tab="' + view.nav + '"]');
+      var PRINCIPAL_VIEWS = Object.create(null);
+      var TAB_SCREENS = Object.create(null);
+      var DOTS = Object.create(null);
+      var BTNS = Object.create(null);
+      var dock = document.querySelector('.footer-nav');
+      var navTemplate = document.getElementById('nav-item-template');
+      var destinations = Array.from(document.querySelectorAll('.screen[data-destination]'))
+        .sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder));
+      destinations.forEach(function (screen) {
+        var key = screen.dataset.destination;
+        var label = screen.getAttribute('aria-label');
+        var home = key === 'home';
+        PRINCIPAL_VIEWS[key] = {
+          variant: home ? 'home' : 'single',
+          header: Boolean(screen.querySelector('.principal-header-slot')),
+          titleLines: home ? ['definitely not three', 'goblins in a trenchcoat'] : [label],
+          mobileTitleLines: home ? ['definitely not', 'three goblins', 'in a trenchcoat'] : null
+        };
+        TAB_SCREENS[key] = screen.id;
+        var item = navTemplate.content.firstElementChild.cloneNode(true);
+        var button = item.querySelector('button');
+        var icon = item.querySelector('img');
+        icon.src = 'assets/images/' + screen.dataset.navIcon + '.svg?v=20260913-1';
+        button.style.setProperty('--nav-image', 'url("' + icon.src + '")');
+        item.id = 'nav-' + key;
+        button.dataset.tab = key;
+        button.setAttribute('aria-label', label);
+        BTNS[key] = button;
+        DOTS[key] = item.querySelector('.active-dot');
+        DOTS[key].id = 'nav-dot-' + key;
+        dock.append(item);
       });
 
       var principalHeader = document.getElementById('principal-header');
@@ -3717,7 +3817,7 @@
 
       function syncPrincipalHeaderVisibility(activeId) {
         if (!principalHeader) return;
-        var isPrincipal = activeId === 'screen-hero' || activeId === 'screen-about';
+        var isPrincipal = Boolean(document.getElementById(activeId)?.querySelector('.principal-header-slot'));
         principalHeader.hidden = !isPrincipal;
         principalHeader.setAttribute('aria-hidden', isPrincipal ? 'false' : 'true');
       }
@@ -3824,6 +3924,7 @@
               requestAnimationFrame(function () {
                 var done = false;
                 function finish() { if (done) return; done = true; runeLink.classList.remove('btn-glitch'); scheduleRuneGlitch(); }
+                if (runeLink._decoded) return;
                 runeLink.classList.add('btn-glitch');
                 runeLink.addEventListener('animationend', function onEnd(e) {
                   if (e.animationName !== 'btnGlitch') return;
@@ -3876,21 +3977,11 @@
             }
           }
           activateScreen(targetScreen);
-          /* always show nav when switching tabs - scroll state belongs to the new screen */
-          var _nav = document.querySelector('.footer-nav');
-          if (_nav) _nav.classList.remove('hidden');
 
           /* fire tab animations immediately for snappier feel */
           if (tab === 'portfolio') runPortfolioAnim();
           if (tab === 'worldglass') runWorldglassAnim();
 
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              /* only affects initial load as page is already 1 for subsequent clicks */
-              page.style.transition = 'opacity 0.1s ease-in';
-              page.style.opacity = '1';
-            });
-          });
         }
 
         doSwitch();
@@ -3908,8 +3999,6 @@
         }
         activateScreen('screen-hero');
         renderPrincipalHeader('home');
-        var eyeNav = document.querySelector('.footer-nav');
-        if (eyeNav) eyeNav.classList.remove('hidden');
         setDot('home');
         currentTab = 'home';
         if (!fromHistory) history.replaceState(null, '', window.location.pathname);
@@ -3949,7 +4038,7 @@
       /* - determine starting tab from hash - */
       var startTab = 'home';
       var hash = window.location.hash.replace('#', '');
-      if (hash === 'worldglass' || hash === 'portfolio') startTab = hash;
+      if (PRINCIPAL_VIEWS[hash]) startTab = hash;
       if (hash === 'about') startTab = 'portfolio';
 
       /* - wire up nav buttons - */
@@ -4014,20 +4103,19 @@
       document.addEventListener('keydown', function (e) {
         var tag = e.target.tagName ? e.target.tagName.toLowerCase() : '';
         var isEditable = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
-        if (isEditable) return;
+        if (isEditable || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 
-        var tabs = ['worldglass', 'home', 'portfolio'];
-        var currentIndex = tabs.indexOf(currentTab);
-        if (currentIndex === -1) currentIndex = 1;
-
-        if (e.key === 'ArrowLeft') {
-          var prevIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-          switchTab(tabs[prevIndex], false);
-        } else if (e.key === 'ArrowRight') {
-          var nextIndex = (currentIndex + 1) % tabs.length;
-          switchTab(tabs[nextIndex], false);
+        var tabs = destinations.map(screen => screen.dataset.destination);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          var focused = e.target.closest('.nav-btn');
+          var index = tabs.indexOf(focused ? focused.dataset.tab : currentTab);
+          var next = tabs[(index + (e.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length];
+          switchTab(next, false);
+          if (focused) BTNS[next].focus();
         } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-          var activeScreen = document.getElementById(TAB_SCREENS[currentTab]);
+          var activeScreen = document.querySelector('.screen.is-active');
+          if (activeScreen?.id === 'screen-term') return;
           if (activeScreen && activeScreen.scrollHeight > activeScreen.clientHeight) {
             e.preventDefault();
             activeScreen.scrollBy({ top: e.key === 'ArrowUp' ? -60 : 60, behavior: 'smooth' });
@@ -4040,35 +4128,12 @@
         var h = window.location.hash.replace('#', '');
         var heroActive = document.getElementById('screen-hero').classList.contains('is-active');
         if (!h && currentTab === 'home' && terminalStarted && heroActive) return;
-        var tab = (h === 'worldglass' || h === 'portfolio') ? h : (h === 'about' ? 'portfolio' : 'home');
+        var tab = PRINCIPAL_VIEWS[h] ? h : (h === 'about' ? 'portfolio' : 'home');
         switchTab(tab, false);
       });
 
-      /* - fade page in on initial load - */
-      page.style.opacity = '0';
+      /* Select the initial view as soon as the document is ready. */
       switchTab(startTab, true);
-
-      /* - mobile: hide nav on scroll (listens to each .screen, not window) - */
-      var nav = document.querySelector('.footer-nav');
-      if (nav) {
-        /* each screen gets its own lastScrollY so switching tabs can't corrupt state */
-        document.querySelectorAll('.screen').forEach(function (scr) {
-          var lastScrollY = 0;
-          scr.addEventListener('scroll', function () {
-            /* ignore programmatic terminal scrolls - only react to real user gestures */
-            if (_progScrolling) return;
-            var currentY = scr.scrollTop;
-            /* receipt screen: nav stays visible always */
-            if (scr.id === 'screen-receipt') { nav.classList.remove('hidden'); lastScrollY = currentY; return; }
-            if (currentY > lastScrollY && currentY > 60) {
-              nav.classList.add('hidden');
-            } else {
-              nav.classList.remove('hidden');
-            }
-            lastScrollY = currentY;
-          }, { passive: true });
-        });
-      }
 
       /* - CTA flicker on hero ready - */
       document.addEventListener('heroReady', function () {
@@ -4164,8 +4229,12 @@
       return Boolean(el && el.matches && el.matches('input:not([type="hidden"]), textarea, [contenteditable="true"]'));
     }
 
+    function _usesNarrowTouchLayout() {
+      return window.innerWidth <= 600 && (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches);
+    }
+
     function _mobileKeyboardSessionActive() {
-      return window.innerWidth <= 600 && _isMobileEditable(document.activeElement);
+      return _usesNarrowTouchLayout() && _isMobileEditable(document.activeElement);
     }
 
     function _clearMobileKeyboardDock() {
@@ -4183,7 +4252,7 @@
     }
 
     function _placeMobileKeyboardDock() {
-      if (!_mobileKeyboardSessionActive()) return;
+      if (!_mobileKeyboardSessionActive() || (window.visualViewport && window.visualViewport.scale > 1.01)) return;
 
       var field = document.activeElement;
       var row = field.closest('.term-input-line') || field;
@@ -4212,7 +4281,7 @@
       var terminalEl = document.getElementById('terminal');
       if (row.closest('#screen-term') && terminalEl) {
         terminalEl.style.height = visibleHeight + 'px';
-        terminalEl.style.paddingTop = '16px';
+        terminalEl.style.paddingTop = '76px';
         terminalEl.style.paddingBottom = (rowHeight + 36) + 'px';
         terminalEl.scrollTop = terminalEl.scrollHeight;
       } else {
@@ -4231,7 +4300,7 @@
     }
 
     function _beginMobileKeyboardSession(field) {
-      if (window.innerWidth > 600 || !_isMobileEditable(field)) return;
+      if (!_usesNarrowTouchLayout() || !_isMobileEditable(field)) return;
       if (_mobileKeyboardBlurTimer) {
         clearTimeout(_mobileKeyboardBlurTimer);
         _mobileKeyboardBlurTimer = null;
@@ -4287,7 +4356,7 @@
       if (_isMobileEditable(event.target)) _beginMobileKeyboardSession(event.target);
     });
     document.addEventListener('focusout', function (event) {
-      if (_isMobileEditable(event.target)) _endMobileKeyboardSession();
+      if (_mobileKeyboardField === event.target) _endMobileKeyboardSession();
     });
 
     /* [mobile-aperture] use the live visual viewport and rendered reading line-height
@@ -4298,7 +4367,7 @@
       var body = document.body;
       var stage = document.querySelector('.stage');
       var vv = window.visualViewport;
-      var isPinchZoomed = Boolean(window.innerWidth <= 600 && vv && vv.scale > 1.01);
+      var isPinchZoomed = Boolean(vv && vv.scale > 1.01);
       var isKeyboardSession = _mobileKeyboardSessionActive() || body.classList.contains('mobile-keyboard-open');
       var liveViewportHeight = Math.round(vv ? vv.height : window.innerHeight);
 
@@ -4311,7 +4380,6 @@
       root.style.setProperty('--mobile-viewport-height', viewportHeight + 'px');
 
       if (isPinchZoomed) {
-        body.classList.remove('mobile-short-viewport');
         body.dataset.mobileZoom = 'true';
         return;
       }
@@ -4377,25 +4445,25 @@
       if (_clDeferTimer) { clearTimeout(_clDeferTimer); _clDeferTimer = null; }
       if (immediate || _eyesAnimDone) {
         document.body.classList.add('compact-landscape');
-        _checkCtaReachability();
+
       } else {
         /* defer until after eye animation completes (~5.1s lock + 0.2s buffer) */
         _clDeferTimer = setTimeout(function () {
           _clDeferTimer = null;
           _eyesAnimDone = true;
           document.body.classList.add('compact-landscape');
-          _checkCtaReachability();
+
         }, 5300);
       }
     }
 
     function updateShortViewport() {
       updateMobileAperture();
+      if (document.body.dataset.mobileZoom) return;
       /* mobile: never apply either class - auto-hide-eyes handles eyes on narrow viewports */
       if (window.innerWidth <= 600) {
         document.body.classList.remove('short-viewport', 'compact-landscape');
         if (_clDeferTimer) { clearTimeout(_clDeferTimer); _clDeferTimer = null; }
-        _applyClNav(false);
         return;
       }
       if (_isKeyboardOpen()) return; /* keyboard opening on tablet - ignore */
@@ -4408,13 +4476,11 @@
         document.body.classList.remove('short-viewport');
         /* on resize after eyes are done, apply immediately; on first load, defer */
         _applyCompactLandscape(false);
-        _applyClNav(true);
       } else {
         /* not compact - cancel any pending defer and clear the class */
         if (_clDeferTimer) { clearTimeout(_clDeferTimer); _clDeferTimer = null; }
         document.body.classList.remove('compact-landscape');
         document.body.classList.toggle('short-viewport', isShort);
-        _applyClNav(false);
       }
     }
 
@@ -4426,9 +4492,32 @@
       updateShortViewport();
       if (_mobileKeyboardSessionActive()) requestAnimationFrame(_placeMobileKeyboardDock);
     });
+    let pageZoomAnchor = null;
+    function rememberPagePosition() {
+      if (pageZoomAnchor) return;
+      const screen = document.querySelector('.screen.is-active');
+      if (!screen) return;
+      const scroller = screen.querySelector('#terminal, iframe') || screen;
+      const content = scroller.contentDocument?.scrollingElement || scroller;
+      pageZoomAnchor = { screen, content, top: content.scrollTop, left: content.scrollLeft };
+    }
+    function restorePagePosition() {
+      const anchor = pageZoomAnchor;
+      pageZoomAnchor = null;
+      if (anchor?.screen.classList.contains('is-active') && anchor.content.isConnected) {
+        anchor.content.scrollTo(anchor.left, anchor.top);
+      }
+    }
+    document.addEventListener('gesturestart', rememberPagePosition, { passive: true });
+    document.addEventListener('gestureend', function () {
+      if (!window.visualViewport || window.visualViewport.scale <= 1.01) restorePagePosition();
+    }, { passive: true });
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', function () {
+        const magnified = window.visualViewport.scale > 1.01;
+        if (magnified) rememberPagePosition();
         updateShortViewport();
+        if (!magnified) restorePagePosition();
         if (_mobileKeyboardSessionActive()) requestAnimationFrame(_placeMobileKeyboardDock);
       });
       window.visualViewport.addEventListener('scroll', function () {
@@ -4446,101 +4535,6 @@
         updateShortViewport();
       }, 100);
     });
-
-    /* [compact-landscape navbar] auto-hide after 2s idle; reveal on scroll/touch.
-       uses cl-hidden class (distinct from mobile .hidden) so the two systems don't collide. */
-    var _clNavTimer = null;
-    var _clNavHidden = false;
-
-    function _clNavShow() {
-      var nav = document.querySelector('.footer-nav');
-      if (!nav) return;
-      _clNavHidden = false;
-      nav.classList.remove('cl-hidden');
-    }
-
-    function _clNavHide() {
-      var nav = document.querySelector('.footer-nav');
-      if (!nav) return;
-      _clNavHidden = true;
-      nav.classList.add('cl-hidden');
-    }
-
-    function _clNavResetTimer() {
-      if (_clNavTimer) clearTimeout(_clNavTimer);
-      _clNavShow();
-      _clNavTimer = setTimeout(function () { _clNavHide(); }, 2000);
-    }
-
-    function _clNavTeardown() {
-      if (_clNavTimer) { clearTimeout(_clNavTimer); _clNavTimer = null; }
-      _clNavShow();
-    }
-
-    /* called by updateShortViewport whenever compact-landscape state changes.
-       guard _clNavActive so listeners are wired exactly once, not on every resize. */
-    var _clNavActive = false;
-    function _applyClNav(isCompact) {
-      if (isCompact && !_clNavActive) {
-        _clNavActive = true;
-        /* start idle timer immediately */
-        _clNavResetTimer();
-        /* scroll on any screen reveals nav + resets timer */
-        document.querySelectorAll('.screen').forEach(function (scr) {
-          scr.addEventListener('scroll', _clNavResetTimer, { passive: true });
-        });
-        /* touch anywhere reveals nav + resets timer */
-        document.addEventListener('touchstart', _clNavResetTimer, { passive: true });
-        document.addEventListener('mousemove', _clNavResetTimer, { passive: true });
-      } else if (!isCompact && _clNavActive) {
-        _clNavActive = false;
-        _clNavTeardown();
-        document.querySelectorAll('.screen').forEach(function (scr) {
-          scr.removeEventListener('scroll', _clNavResetTimer);
-        });
-        document.removeEventListener('touchstart', _clNavResetTimer);
-        document.removeEventListener('mousemove', _clNavResetTimer);
-      }
-    }
-
-    /* [CTA reachability] after hero ready, verify the CTA button's bottom edge clears the nav.
-       if it's clipped, pad the hero screen so the user can scroll to it.
-       reruns on resize so orientation changes stay correct. */
-    function _checkCtaReachability() {
-      if (!document.body.classList.contains('compact-landscape')) return;
-      var ctaEl = document.getElementById('cta');
-      var heroScreen = document.getElementById('screen-hero');
-      if (!ctaEl || !heroScreen) return;
-
-      /* temporarily ensure padding is zeroed so we measure natural position */
-      var prevPb = heroScreen.style.paddingBottom;
-      heroScreen.style.paddingBottom = '';
-
-      var ctaRect = ctaEl.getBoundingClientRect();
-      var navEl = document.querySelector('.footer-nav');
-      var navH = navEl ? navEl.getBoundingClientRect().height : 60;
-      /* safe zone bottom = innerHeight minus nav height minus 16px breathing room */
-      var safeBottom = window.innerHeight - navH - 16;
-
-      if (ctaRect.bottom > safeBottom) {
-        /* add enough padding so the user can scroll CTA into the safe zone */
-        var extra = Math.ceil(ctaRect.bottom - safeBottom);
-        heroScreen.style.paddingBottom = (parseInt(getComputedStyle(heroScreen).paddingBottom) + extra) + 'px';
-      } else {
-        heroScreen.style.paddingBottom = prevPb;
-      }
-    }
-
-    document.addEventListener('heroReady', function () {
-      /* slight delay so all layout has settled */
-      setTimeout(_checkCtaReachability, 200);
-    });
-    var _ctaRafId;
-    window.addEventListener('resize', function () {
-      cancelAnimationFrame(_ctaRafId);
-      _ctaRafId = requestAnimationFrame(_checkCtaReachability);
-    });
-
 
     /* ═══════════════════════════════════════════════════════
        [screens] three screens. only one is visible at a time.
@@ -4845,19 +4839,8 @@
        [cta-js] what happens when you click "press for goblins".
        eyes blink, hero fades out, terminal fades in, chat begins.
        ═══════════════════════════════════════════════════════ */
-    /* CTA visibility gate - button only fires once it's scrolled into view */
-    let ctaVisible = false;
-    const ctaWrap = document.querySelector('.cta-wrap');
-    if (ctaWrap && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) ctaVisible = true;
-      }, { threshold: 0.8 }).observe(ctaWrap);
-    } else {
-      ctaVisible = true; /* fallback: always allow if no IO support */
-    }
-
     cta.addEventListener('click', () => {
-      if (!ctaVisible || cta.disabled) return; /* swallow click until the intro has fully settled */
+      if (cta.disabled) return;
       /* make all eyes blink */
       eyes.forEach(e => { e.classList.add('blink'); setTimeout(() => e.classList.remove('blink'), 250); });
 
@@ -4991,7 +4974,6 @@
     /* state flags */
     let rewinding = false;       /* true while a rewind animation is playing */
     let skipping = false;        /* true when user presses spacebar to skip typing */
-    let currentHighlight = -1;   /* index of highlighted option (-1 = none) */
     let rewindGen = 0;           /* increments on rewind - orphaned animations check this to self-cancel */
     let emailPrefill = '';       /* set by rewindTo(9) so step 9 re-fills field1 with the previous email */
     let activeInputCleanup = null; /* one keyboard/viewport observer set at a time */
@@ -5001,14 +4983,10 @@
       if (focused && focused.closest && focused.closest('#screen-term')) focused.blur();
     };
     terminalStarted = false; /* true once the chat has been started */
-    let _progScrolling = false;  /* true during programmatic scroll - prevents nav hide-on-scroll */
 
     /* auto-scroll the terminal to the bottom after each new message */
     function scrollTermBottom() {
-      _progScrolling = true;
       terminal.scrollTop = terminal.scrollHeight;
-      /* release flag after the scroll event fires (rAF gives it a tick) */
-      requestAnimationFrame(function () { _progScrolling = false; });
     }
 
     /* scrollCurrentStepIntoView - positions the current question near the top
@@ -5026,10 +5004,7 @@
       const targetRect = target.getBoundingClientRect();
       /* relativeTop: distance from terminal's visible top to target's top */
       const relativeTop = targetRect.top - containerRect.top;
-      _progScrolling = true;
       terminal.scrollTo({ top: Math.max(0, terminal.scrollTop + relativeTop - offset), behavior: 'smooth' });
-      /* smooth scroll may take several frames - hold flag for ~400ms */
-      setTimeout(function () { _progScrolling = false; }, 400);
     }
 
 
@@ -5121,23 +5096,8 @@
       return el;
     }
 
-    /* attachRewindIcon - called after the selected answer has locked into place.
-       sequence:
-         0ms    - icon appended but invisible (opacity:0)
-         175ms  - pause beat (answer has settled, nothing happening)
-         175ms  - all three animations start together:
-                   (a) fade + scale  opacity 0→.75, scale .92→1
-                   (b) stroke draw   dashoffset full→0
-                   (c) anti-cw rot   0deg→-195deg  (eased, no overshoot)
-         ~375ms - animations end; icon gets .materialised class; onComplete fires
-    */
+    /* Reveal the complete arrow in one continuous movement. */
     function attachRewindIcon(answerEl, onComplete) {
-      const PAUSE = 180;  /* ms perceptual beat before appearance */
-      const DUR = 360;  /* total animation duration */
-      const DRAW = 200;  /* stroke draw duration */
-      const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      const ROT = -360; /* target anti-clockwise rotation */
-
       /* wrap bare text node in a span so flex sizing is deterministic.
          without this, anonymous text nodes cause the icon to float on single-line answers. */
       if (answerEl.childNodes.length === 1 && answerEl.firstChild.nodeType === Node.TEXT_NODE) {
@@ -5150,46 +5110,16 @@
       const icon = createRewindSvg();
       answerEl.appendChild(icon);
 
-      setTimeout(() => {
-        const paths = icon.querySelectorAll('path');
-        const arcPath = paths[0];
-        const arrowPath = paths[1];
-
-        const arcLen = arcPath.getTotalLength();
-        arcPath.style.strokeDasharray = arcLen;
-        arcPath.style.strokeDashoffset = arcLen;
-
-        /* (a) fade + scale in & (c) anti-clockwise rotation */
-        icon.animate(
-          [
-            { opacity: 0, transform: 'rotate(0deg) scale(0.92)' },
-            { opacity: 1, transform: `rotate(${ROT}deg) scale(1)` }
-          ],
-          { duration: DUR, easing: EASE, fill: 'forwards' }
-        );
-
-        /* (b) stroke "draw" animation */
-        arcPath.animate(
-          [{ strokeDashoffset: arcLen }, { strokeDashoffset: 0 }],
-          { duration: DRAW, easing: EASE, fill: 'forwards' }
-        );
-
-        /* arrowhead appears as stroke resolves */
-        arrowPath.animate(
-          [{ opacity: 0 }, { opacity: 1 }],
-          { duration: DRAW * 0.5, delay: DRAW * 0.5, easing: 'ease', fill: 'forwards' }
-        );
-
-        setTimeout(() => {
-          /* commit state and set CSS variable for hover logic */
-          icon.style.opacity = '1';
-          icon.style.transform = `rotate(${ROT}deg) scale(1)`;
-          icon.style.setProperty('--rot', `${ROT}deg`);
-          icon.classList.add('materialised');
-          /* type rewind tutorial as a goblin line once, after first icon appears */
-          if (onComplete) onComplete();
-        }, DUR);
-      }, PAUSE);
+      icon.classList.add('materialised');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        icon.animate([
+          { opacity: 0, transform: 'rotate(32deg)' },
+          { opacity: .85, transform: 'rotate(0deg)' }
+        ], { duration: 360, easing: 'ease-out' });
+        if (onComplete) setTimeout(onComplete, 360);
+      } else {
+        onComplete?.();
+      }
     }
 
     /* rewindTutorialDone - guards moment 2 tutorial (fires after step 2 reaction) */
@@ -5252,7 +5182,13 @@
       el.append(prefix, content);
       container.appendChild(el); scrollTermBottom();
 
-      const totalBlinks = skipping ? 0 : 1;
+      const instantText = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const status = document.getElementById('query-status');
+      function finishLine() {
+        if (document.getElementById('screen-term').classList.contains('is-active')) status.textContent = text;
+        if (cb) cb();
+      }
+      const totalBlinks = skipping || instantText ? 0 : 1;
       const blinkPhase = 320;
       const charDelay = Number.isFinite(perChar) ? perChar : 35;
       const cursor = makeCursor(); content.appendChild(cursor);
@@ -5335,14 +5271,14 @@
         (function next() {
           if (rewindGen !== myGen) { el.remove(); return; }
 
-          if (skipping) {
+          if (skipping || instantText) {
             cursor.kill(); content.textContent = text; scrollTermBottom();
-            if (cb) cb(); return;
+            finishLine(); return;
           }
 
           if (partIndex >= parts.length) {
             cursor.kill(); scrollTermBottom();
-            if (cb) cb(); return;
+            finishLine(); return;
           }
 
           openPart();
@@ -5468,7 +5404,6 @@
          helper cannot fight it with a second idea of the available height. */
       const ro = new ResizeObserver(() => requestAnimationFrame(function () {
         if (document.activeElement === field) _placeMobileKeyboardDock();
-        else terminal.scrollTop = terminal.scrollHeight;
       }));
       ro.observe(terminal);
       ro.observe(row);
@@ -5513,7 +5448,6 @@
         setTimeout(() => fadeInEl(row, 350, { transform: 'translateY(4px)' }, { transform: 'none' }), idx * 160);
         row.addEventListener('click', () => {
           skipping = false;
-          currentHighlight = -1; /* reset arrow navigation state */
           group.classList.add('collapsed'); /* hide all options */
           addBlank();
           const answer = addLine('term-user', opt.label); /* show selected answer */
@@ -5530,14 +5464,13 @@
 
     }
 
-    /* paper-plane send SVG - 15×15, stroke-width 1.4, matches rewind icon exactly.
-       shape: paper-plane pointing right with centre crease line. */
-    const SEND_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12 L2 4 L7 12 L2 20 Z"/><path d="M7 12 L22 12"/></svg>';
+    /* Shared enquiry send icon. A shorter crease and taller wings keep it distinct at field size. */
+    const SEND_SVG = '<svg width="21.25" height="21.25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12 L3.5 3 L7.75 12 L3.5 21 Z M7.75 12 H20.5"/></svg>';
 
     /* showTextInput - displays a text field for free-form input.
        validates on enter. shakes if empty or invalid.
        field stays in DOM until submitted - blur refocuses silently. */
-    function showTextInput(placeholder, onSubmit, multiline, stepName, validate, validationMsg) {
+    function showTextInput(onSubmit, multiline, stepName, validate, validationMsg) {
       rewinding = false;
       const row = document.createElement('div');
       row.className = 'term-line term-input-line visible';
@@ -5545,7 +5478,6 @@
       if (!multiline) field.type = 'text';
       field.name = stepName || 'answer';
       field.className = 'term-input-field';
-      field.placeholder = placeholder || '░';
       const inputLabels = {
         'writer-type': 'describe the kind of project',
         service: 'describe what you need',
@@ -5709,6 +5641,14 @@
     const termObserver = new MutationObserver(ms => {
       ms.forEach(m => m.addedNodes.forEach(node => {
         if (node.classList?.contains('term-user') && STEP_NUM[node.dataset?.stepName]) {
+          node.tabIndex = 0;
+          node.setAttribute('role', 'button');
+          node.setAttribute('aria-label', 'change answer, ' + node.textContent.trim());
+          node.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            if (!e.repeat) node.click();
+          });
           node.addEventListener('click', e => {
             if (rewinding) return;
             e.stopPropagation();
@@ -5726,7 +5666,6 @@
        to change the options: edit the {label, value} objects in showOptions().
        to add a new step: add a new case and update STEP_NUM above.
        to change the order: renumber the cases and update reactThenStep() calls.
-       to change a placeholder: edit the string in showTextInput().
 
        step 1:  gate        - yes/no/are you really goblins?
        step 2:  writer-type - novel/comic/game/tabletop/something else
@@ -5744,7 +5683,7 @@
     function runStep(n) {
       /* rewindTo sets skipping=true for instant replay; reset it here so it
          never leaks beyond the current step. step 1 reads wasSkipping to still bypass its
-         idle cursor on rewind (the 1.4s dead zone). goblin messages in the rewound step
+         opening cursor on rewind. goblin messages in the rewound step
          type at normal speed - options/inputs still appear immediately after. */
       const wasSkipping = skipping;
       skipping = false;
@@ -5753,7 +5692,7 @@
         /* - step 1: gate - yes / no / are you really goblins? */
         case 1: {
           markStep(1);
-          /* show a blinking cursor for 1.4s before the goblins start talking */
+          /* A short cursor beat precedes the first reply. */
           const g = rewindGen;
           if (wasSkipping) {
             /* rewind - inputHintDone already true, skip tutorial, show options immediately */
@@ -5783,11 +5722,11 @@
                       typeMessage('are you in need of goblins?', () => { /* *the question */
                         showGateOptions();
                       });
-                    }, 1500, () => g); /* *pause before the question */
+                    }, 350, () => g); /* pause before the question */
                   });
-                }, 1100, () => g); /* *pause between "ew" and "a human" */
+                }, 300, () => g); /* pause between the opening lines */
               });
-            }, 1400, () => g); /* *initial pause (blinking cursor) */
+            }, 200, () => g); /* initial cursor beat */
           }
 
           /* show gate options - with tutorial 1 on first visit (desktop only) */
@@ -5826,7 +5765,7 @@
                 { label: 'something else', value: 'box' }   /* "box" = free text input */
               ], 'writer-type', opt => {
                 if (opt.value === 'box') {
-                  showTextInput('', val => {
+                  showTextInput(val => {
                     answers['writer-type'] = val;
                     reactThenStep(REACTIONS['writer-type']['something else'], 3);
                   }, false, 'writer-type');
@@ -5867,7 +5806,7 @@
                 /* writing track skips genre → goes straight to pitch */
                 const nextAfterService = opt.value === 'writing' ? 7 : 4;
                 if (opt.value === 'something else') {
-                  showTextInput('', val => {
+                  showTextInput(val => {
                     answers.service = val;
                     reactThenStep(REACTIONS.service['something else'], nextAfterService);
                   }, false, 'service');
@@ -5906,7 +5845,7 @@
               { label: 'something else', value: 'something else' }
             ], 'genre', opt => {
               if (opt.value === 'something else') {
-                showTextInput('', val => {
+                showTextInput(val => {
                   answers.genre = val;
                   reactThenStep(REACTIONS.genre['something else'], 7);
                 }, false, 'genre');
@@ -5922,7 +5861,7 @@
         case 7:
           markStep(7);
           typeMessages(["what's it about?", "we'll need enough to want more"], () => {
-            showTextInput('', val => {
+            showTextInput(val => {
               answers['f-pitch'] = val;
               setTimeout(() => typeMessage("we've read worse", () => {
                 /* - inline: project name (optional) - */
@@ -5931,7 +5870,7 @@
                   "if not, give us a working title or a comp",
                   "we need something to file this under"
                 ], () => {
-                  showTextInput('', val => {
+                  showTextInput(val => {
                     answers['f-title'] = val.trim();
                     setTimeout(() => typeMessage("needs work", () => {
                       setTimeout(() => runStep(8), STEP_GAP);
@@ -5947,7 +5886,7 @@
         case 8:
           markStep(8);
           typeMessage('what should we call you?', () => {
-            showTextInput('', val => {
+            showTextInput(val => {
               answers['f-name'] = val;
               setTimeout(() => typeMessage('unfortunate', () => {
                 setTimeout(() => runStep(9), STEP_GAP);
@@ -5978,7 +5917,6 @@
               field1.spellcheck = false;
               field1.setAttribute('aria-label', 'your email address');
               field1.className = 'term-input-field';
-              field1.placeholder = '░';
               /* pre-fill with previous email if rewinding - user can see and correct it */
               if (emailPrefill) { field1.value = emailPrefill; }
               const hint1 = document.createElement('button');
@@ -6067,7 +6005,6 @@
                 field2.spellcheck = false;
                 field2.setAttribute('aria-label', 'confirm your email address');
                 field2.className = 'term-input-field';
-                field2.placeholder = '░';
                 const hint2 = document.createElement('button');
                 hint2.type = 'button';
                 hint2.setAttribute('aria-label', 'send email confirmation');
@@ -6139,7 +6076,6 @@
             field.spellcheck = true;
             field.setAttribute('aria-label', 'anything else we should know');
             field.className = 'term-input-field';
-            field.placeholder = '░';
             const hint10 = document.createElement('button');
             hint10.type = 'button';
             hint10.setAttribute('aria-label', 'send answer');
@@ -6205,7 +6141,7 @@
                   'leave your questions here',
                   "we'll cover them in our email reply within two weeks"
                 ], () => {
-                  showTextInput('', val => {
+                  showTextInput(val => {
                     answers['terms-concern'] = val;
                     setTimeout(() => typeMessage('noted.', () => {
                       setTimeout(() => runStep(12), STEP_GAP);
@@ -6251,7 +6187,9 @@
     let querySubmissionId = null;
 
     async function submitForm(btn) {
+      if (btn.disabled) return;
       btn.disabled = true;
+      document.getElementById('query-status').textContent = 'sending your query';
       const originalHTML = btn.innerHTML;
 
       /* the button changes while the request is in flight. animated ellipsis. */
@@ -6280,12 +6218,15 @@
           });
           if (!r.ok) throw 0;
           const data = await r.json();
-          submittedRef = data.ref || null;
+          if (!data.ref || !data.html) throw new Error('unconfirmed receipt');
+          submittedRef = data.ref;
           submittedHtml = data.html || null;
         } catch {
           /* API failed - re-enable and type a goblin error line */
           resetBtn();
-          typeMessage("something went wrong on our end. try again, or email us directly.");
+          document.getElementById('query-status').textContent = '';
+          const notice = addLine('', "we couldn't confirm your query. try again, or email us directly.");
+          notice.setAttribute('role', 'alert');
           return;
         }
       } else {
@@ -6348,38 +6289,27 @@
     }
 
     document.addEventListener('keydown', e => {
-      const t = document.activeElement?.tagName;
-      if (t === 'INPUT' || t === 'TEXTAREA') return;
-      if (e.key === ' ') {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+          e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const terminalActive = document.getElementById('screen-term').classList.contains('is-active');
+      const control = e.target.closest('button, a, [role="button"]');
+      if (e.key === ' ' && !control) {
+        const active = document.querySelector('.screen.is-active');
+        if (active.id === 'screen-hero') skipHero();
+        else if (active.id === 'screen-about') skipTabAnim('portfolio');
+        else if (terminalActive) skipping = true;
+        else return;
         e.preventDefault();
-        const onHero = document.getElementById('screen-hero').classList.contains('is-active');
-        const onAbout = document.getElementById('screen-about').classList.contains('is-active');
-        if (onHero) skipHero();
-        else if (onAbout) skipTabAnim('portfolio');
-        else skipping = true;
         return;
       }
-      /* arrow up/down cycle options when an active group is visible */
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Enter') {
-        const activeGroup = termOut.querySelector('.term-options-group:not(.collapsed)');
-        if (activeGroup) {
-          e.preventDefault();
-          const opts = activeGroup.querySelectorAll('.term-option');
-          if (e.key === 'Enter') {
-            if (currentHighlight >= 0 && opts[currentHighlight]) opts[currentHighlight].click();
-          } else {
-            if (currentHighlight >= 0) opts[currentHighlight].classList.remove('highlighted');
-            if (currentHighlight === -1) {
-              currentHighlight = e.key === 'ArrowDown' ? 0 : opts.length - 1;
-            } else {
-              currentHighlight = e.key === 'ArrowDown'
-                ? (currentHighlight + 1) % opts.length
-                : (currentHighlight - 1 + opts.length) % opts.length;
-            }
-            opts[currentHighlight].classList.add('highlighted');
-          }
-          return;
-        }
+      if (terminalActive && (!control || control.matches('.term-option')) && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        const opts = Array.from(termOut.querySelectorAll('.term-options-group:not(.collapsed) .term-option:not(:disabled)'));
+        if (!opts.length) return;
+        e.preventDefault();
+        const index = opts.indexOf(document.activeElement);
+        const direction = e.key === 'ArrowDown' ? 1 : -1;
+        opts[index === -1 ? (direction > 0 ? 0 : opts.length - 1) : (index + direction + opts.length) % opts.length].focus();
+        return;
       }
 
       const n = parseInt(e.key, 10);
@@ -6387,8 +6317,7 @@
       /* 1/2/3 outside the terminal = tab switch (worldglass/home/portfolio) */
       const onTerminal = document.getElementById('screen-term').classList.contains('is-active');
       if (!onTerminal) {
-        const tabMap = { 1: 'worldglass', 2: 'home', 3: 'portfolio' };
-        const tabButton = tabMap[n] && document.querySelector(`.nav-btn[data-tab="${tabMap[n]}"]`);
+        const tabButton = document.querySelectorAll('.footer-nav .nav-btn')[n - 1];
         if (tabButton) { e.preventDefault(); tabButton.click(); }
         return;
       }
@@ -6422,12 +6351,9 @@
 
     function showReceipt(a, htmlStr) {
       const container = document.querySelector('.receipt');
-      /* ensure nav is visible on receipt - no scroll-hiding here */
-      const _nav = document.querySelector('.footer-nav');
-      if (_nav) _nav.classList.remove('hidden');
 
       if (htmlStr) {
-        container.innerHTML = '<iframe id="receiptIframe" style="width:100%; height:100%; border:none;" title="Receipt"></iframe>';
+        container.innerHTML = '<iframe id="receiptIframe" style="width:100%; height:100%; border:none;" title="query receipt"></iframe>';
         const iframe = document.getElementById('receiptIframe');
         iframe.onload = () => {
           const doc = iframe.contentDocument || iframe.contentWindow.document;
@@ -6452,10 +6378,18 @@
             return;
           }
 
-          /* inject structural overrides + cursor style (mirrors .term-cursor exactly).
-             no font-size overrides - email's native sizes match the preview exactly. */
+          /* Adapt the emailed layout to the narrower on-page receipt. */
           const style = doc.createElement('style');
           style.textContent = `
+            html, body { margin: 0; overflow-wrap: anywhere; }
+            td { overflow-wrap: anywhere; }
+            img { max-width: 100%; height: auto; }
+            .anim-hw, td span[style*="font-size:15px"], td span[style*="font-size:13px"] { font-size: 18px !important; }
+            .anim-ref-num { font-size: clamp(32px, 14vw, 80px) !important; white-space: nowrap; }
+            td, span { white-space: normal; }
+            svg { max-width: 100%; }
+            @media (prefers-reduced-motion: reduce) { .anim-stamp { transition: none !important; } }
+            @media (max-width: 420px) { table { table-layout: fixed; } }
             table { border: none !important; max-width: none !important; width: 100% !important; }
             body > table > tbody > tr > td { padding: 16px 0 !important; }
             body > table > tbody > tr > td > table > tbody > tr > td { padding: 0 16px !important; }
@@ -6473,6 +6407,11 @@
           `;
           doc.head.appendChild(style);
 
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            hwLines.forEach(line => { line.style.visibility = 'visible'; });
+            if (stamp) { stamp.style.opacity = '0.69'; stamp.style.transform = 'rotate(-8deg)'; }
+            return;
+          }
           /* typewriter - mirrors the contact form typeMessage() logic exactly.
              runs inside the iframe so no access to parent makeCursor/skipping etc. */
           function pfgMakeCursor() {
@@ -6956,6 +6895,96 @@
       var link = document.getElementById('pfg-email-link');
       if (!link) return;
 
+      function sizeEmailRunes() {
+        ['font-family','font-size','letter-spacing'].forEach(function (property) { container.style.removeProperty(property); });
+        glyphs.forEach(function (glyph) {
+          glyph.style.width = 'min(.98em, 4cqi)';
+          glyph.style.height = '1.55em';
+          glyph.style.marginLeft = '0';
+          if (glyph._orig) {
+            glyph._rune.removeAttribute('transform');
+            glyph._rune.removeAttribute('vector-effect');
+            glyph._rune.setAttribute('stroke-width', '1.15');
+          }
+        });
+        container.querySelectorAll('.pfg-rune-spacer').forEach(function (space) { space.style.width = '0'; });
+      }
+      sizeEmailRunes();
+
+      var emailLetters = [], emailFrames = [];
+      function translateEmail(email, done, reverse) {
+        link.classList.remove('btn-glitch');
+        link.classList.add('email-translating');
+        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reverse) {
+          var starts = glyphs.map(function (g) { return g.getBoundingClientRect(); });
+          var base = container.getBoundingClientRect();
+          emailLetters = Array.from(email, function (ch) {
+            var letter = document.createElement('span');
+            letter.textContent = ch;
+            letter.style.opacity = '0';
+            letter.style.transition = 'none';
+            return letter;
+          });
+          container.replaceChildren(...emailLetters);
+          var ends = emailLetters.map(function (letter) { return letter.getBoundingClientRect(); });
+          glyphs.forEach(function (rune, i) {
+            var from = starts[i], to = ends[i];
+            rune.style.position = 'absolute';
+            rune.style.transition = 'none';
+            rune.style.width = from.width + 'px';
+            rune.style.height = from.height + 'px';
+            rune.style.left = (from.left - base.left) + 'px';
+            rune.style.top = (from.top - base.top) + 'px';
+            container.appendChild(rune);
+            emailFrames[i] = Array.from({length:8}, function (_, step) {
+              return {
+                x:(to.left + to.width/2 - from.left - from.width/2) * Math.round(step/7*6)/6
+                  ,
+                opacity:step === 7 ? 0 : (step === 5 ? .8 : 1),
+                latin:step === 7 ? 1 : 0,
+                path:step === 0 ? rune._orig : RUNES[KEYS[Math.floor(Math.random()*KEYS.length)]],
+                colour:step === 3 ? '#fffccc' : step === 4 ? '#fdfd96' : GREEN
+              };
+            });
+          });
+        }
+        if (!reverse) {
+          glyphs.forEach(function (rune, i) {
+            rune.style.transform = 'translateX(0px)';
+            rune.style.opacity = '1';
+            emailLetters[i].style.opacity = '0';
+          });
+        }
+        var finished = 0;
+        glyphs.forEach(function (rune, i) {
+          for (var round = 0; round <= 7; round++) {
+            (function (step) {
+              currentTids.push(setTimeout(function () {
+                var frame = emailFrames[i][reverse ? 7-step : step];
+                rune.style.transform = 'translateX('+frame.x+'px)';
+                rune.style.opacity = frame.opacity;
+                emailLetters[i].style.opacity = frame.latin;
+                if (rune._orig) {
+                  rune._rune.setAttribute('d',frame.path);
+                  rune._rune.setAttribute('stroke',frame.colour);
+                }
+                if (step === 7 && ++finished === glyphs.length) {
+                  setTimeout(function () {
+                  if (reverse) {
+                    container.replaceChildren(...glyphs);
+                    glyphs.forEach(function (g) { g.style.position='';g.style.left='';g.style.top='';g.style.transform='';g.style.opacity='1'; });
+                    sizeEmailRunes();
+                  }
+                  link.classList.remove('email-translating');
+                  done();
+                  }, reduced ? 0 : 40);
+                }
+              }, reduced ? 0 : i*72+step*98));
+            })(round);
+          }
+        });
+      }
       // idle shimmer: while encoded, randomly cycle 1-3 glyphs through a few rune shapes
       // every 3-7s - visual hint that the runes are interactive / pressable
       var stopIdleShimmer = startIdleShimmer(glyphs, function () { return decoding; });
@@ -7041,36 +7070,9 @@
 
       var emailDecoded = false;
 
-      link.addEventListener('click', function (e) {
-        if (emailDecoded) {
-          link.href = 'mailto:' + rot13(_ER);
-          return;
-        }
-        e.preventDefault();
-        if (decoding) {
-          // already decoded - re-copy and flash the copied annotation
-          var email2 = rot13(_ER);
-          if (navigator.clipboard) navigator.clipboard.writeText(email2).catch(function () { });
-          var copiedSlot2 = document.getElementById('pfg-copied-ann-slot');
-          var ann2 = copiedSlot2 && copiedSlot2.querySelector('.pfg-copied-ann');
-          if (ann2) ann2.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 250, easing: 'ease-in-out' });
-          return;
-        }
-
-        decoding = true;
-        link._decoded = true;
-        link.classList.add('pfg-decoded');
-        // stop idle shimmer the moment decode begins
-        stopIdleShimmer();
-        // decode ROT13 only at click - real email never in DOM before this point
-        var email = rot13(_ER);
-        if (navigator.clipboard) navigator.clipboard.writeText(email).catch(function () { });
-        revealGlyphs(glyphs);
-        currentTids.forEach(clearTimeout);
-        if (timerId) { clearTimeout(timerId); timerId = null; }
-
-        currentTids = decode(glyphs, function () {
-          emailDecoded = true;
+      var copiedWipeTimer = null;
+      function showCopied() {
+        clearTimeout(copiedWipeTimer);
           // draw "copied" annotation - fires only after decode completes
           var copiedSlot = document.getElementById('pfg-copied-ann-slot');
           if (!copiedSlot) return;
@@ -7115,40 +7117,22 @@
           });
           copiedSlot.appendChild(ann);
 
-          if (isMobile) {
-            /* treat "copied" as a handwritten signature on the closing rule. the
-               normal 24px section gap remains untouched; the note may cross the rule. */
-            var mobileRuneRow = document.getElementById('about-rune-row');
-            var aboutHero = document.getElementById('about-hero');
-            if (mobileRuneRow && aboutHero) {
-              var mobileRuneRect = mobileRuneRow.getBoundingClientRect();
-              var aboutHeroRect = aboutHero.getBoundingClientRect();
-              copiedSlot.style.top = (mobileRuneRect.bottom - aboutHeroRect.top - 4) + 'px';
-            }
-            copiedSlot.style.display = 'flex';
-          } else {
-            /* desktop: position slot absolute below the rune row */
-            var runeRow = document.getElementById('about-rune-row');
-            if (runeRow) {
-              var rr = runeRow.getBoundingClientRect();
-              var screenEl = document.getElementById('screen-about');
-              var st = screenEl ? screenEl.scrollTop : 0;
-              var screenRect = screenEl ? screenEl.getBoundingClientRect() : { top: 0, left: 0 };
-              copiedSlot.style.top = (rr.bottom - screenRect.top + st + 8) + 'px';
-              copiedSlot.style.left = (rr.left - screenRect.left + rr.width / 2) + 'px';
-              copiedSlot.style.transform = 'translateX(-50%)';
-            }
-            copiedSlot.style.display = 'flex';
-          }
+          copiedSlot.style.display = 'inline-flex';
+          copiedWipeTimer = setTimeout(function () {
+            wipeAnnotation(ann, function () {
+              ann.remove();
+              if (!copiedSlot.firstElementChild) copiedSlot.style.display = 'none';
+            });
+          }, 3500);
 
           requestAnimationFrame(function () {
             requestAnimationFrame(function () {
-              ann.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'forwards' });
+              ann.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'forwards' });
               var EASING = 'cubic-bezier(0.4,0,0.2,1)';
-              var t = 80;
+              var t = 0;
               els.forEach(function (el, i) {
-                var dur = drawDurs2[i];
-                var gap = baseGaps[i] + Math.round(Math.random() * 12);
+                var dur = Math.round(drawDurs2[i] * .32);
+                var gap = Math.round(baseGaps[i] * .25);
                 setTimeout(function () {
                   el.animate([{ strokeDashoffset: dashLengths[i] }, { strokeDashoffset: 0 }],
                     { duration: dur, easing: (i === 5) ? 'ease-out' : EASING, fill: 'forwards' });
@@ -7157,28 +7141,50 @@
                 t += dur + gap;
               });
 
-              timerId = setTimeout(function () {
-                link.classList.remove('pfg-decoded');
-                var copiedAnn = copiedSlot.querySelector('.pfg-copied-ann');
-                currentTids = encode(glyphs, function () {
-                  decoding = false;
-                  emailDecoded = false;
-                  link._decoded = false;
-                  timerId = null;
-                  stopIdleShimmer = startIdleShimmer(glyphs, function () { return decoding; });
-                  // erase the annotation; the slot never participates in layout
-                  if (copiedAnn && copiedAnn.parentNode) {
-                    setTimeout(function () {
-                      wipeAnnotation(copiedAnn, function () {
-                        copiedAnn.remove();
-                        copiedSlot.style.display = 'none';
-                      });
-                    }, 1000);
-                  }
-                });
-              }, 7000);
             });
           });
+      }
+
+      function scheduleEmailReset() {
+          clearTimeout(timerId);
+          timerId = setTimeout(function () {
+            emailDecoded = false;
+            link.classList.remove('pfg-decoded');
+            decoding = true;
+            link.classList.remove('email-ready');
+            translateEmail(rot13(_ER), function () {
+              decoding = false;
+              emailDecoded = false;
+              link._decoded = false;
+              link.setAttribute('aria-label', 'decode the email address');
+              stopIdleShimmer = startIdleShimmer(glyphs, function () { return decoding; });
+            }, true);
+          }, 7000);
+      }
+
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (decoding) return;
+        if (emailDecoded) {
+          link.classList.remove('email-ready');
+          scheduleEmailReset();
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(rot13(_ER)).then(function () { if (emailDecoded && !decoding) showCopied(); }).catch(function () {});
+          }
+          return;
+        }
+        if (decoding) return;
+        decoding = true;
+        link._decoded = true;
+        link.classList.add('pfg-decoded');
+        stopIdleShimmer();
+        currentTids.forEach(clearTimeout);
+        translateEmail(rot13(_ER), function () {
+          emailDecoded = true;
+          decoding = false;
+          link.classList.add('email-ready');
+          link.setAttribute('aria-label', 'copy the email address');
+          scheduleEmailReset();
         });
       });
 
@@ -7522,31 +7528,33 @@
 
       link.addEventListener('touchstart', function (e) {
         if (allRevealed) return;
+        if (e.touches.length > 1) {
+          touchActive = false;
+          link.classList.remove('touch-art-mode');
+          return;
+        }
         buildSpans();
         var t = e.touches[0];
         touchActive = true;
         link.classList.add('touch-art-mode');
-        e.preventDefault();
         interactAt(t.clientX, t.clientY, TAP_RADIUS_TOUCH);
-      }, { passive: false });
+      }, { passive: true });
 
       link.addEventListener('touchmove', function (e) {
         if (!touchActive) return;
         var t = e.touches[0];
-        e.preventDefault();
         var now = Date.now();
         if (now - lastScrubMsTouch >= SCRUB_THROTTLE_MS) {
           lastScrubMsTouch = now;
           interactAt(t.clientX, t.clientY, SCRUB_RADIUS_TOUCH);
         }
-      }, { passive: false });
+      }, { passive: true });
 
       link.addEventListener('touchend', function (e) {
         if (!touchActive) return;
-        e.preventDefault();
         touchActive = false;
         link.classList.remove('touch-art-mode');
-      }, { passive: false });
+      }, { passive: true });
 
       link.addEventListener('touchcancel', function () {
         touchActive = false;
@@ -7579,6 +7587,19 @@
         glyphWidth: '1.04em',
         spaceWidth: '1.04em'
       });
+      // Keep both faces on identical word boundaries when the button wraps.
+      const cells = Array.from(row.children);
+      const gap = cells.filter(cell => cell.classList.contains('pfg-rune-spacer')).pop();
+      if (gap) {
+        const split = cells.indexOf(gap);
+        const lines = [cells.slice(0, split), cells.slice(split + 1)].map(group => {
+          const line = document.createElement('span');
+          line.className = 'cta-word-line';
+          line.append(...group);
+          return line;
+        });
+        row.replaceChildren(lines[0], gap, lines[1]);
+      }
       var decodeTimer = 0;
       var finished = false;
       var decodeScheduled = false;

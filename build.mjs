@@ -27,7 +27,7 @@ const exactFiles = new Set([
   'assets/images/home.png',
   'assets/images/home-nav.svg',
   'assets/images/portfolio.png',
-  'assets/images/portfolio-nav.svg',
+  'assets/images/mail-nav.svg',
   'assets/images/preview.png',
   'assets/images/qr.png',
   'assets/images/worldglass.svg',
