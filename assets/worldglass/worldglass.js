@@ -49,6 +49,13 @@
   var targetZoom = 1;
   var defaultZoom = 1;
   var zoomInitialised = false;
+  /* freeform zoom: the overview sits at defaultZoom, and a human may go well
+     beyond it in either direction. nothing locks at a discovery zoom. */
+  var MIN_ZOOM_SCALE = .55;
+  var MAX_ZOOM_SCALE = 6;
+  function clampZoom(value) {
+    return Math.max(defaultZoom * MIN_ZOOM_SCALE, Math.min(defaultZoom * MAX_ZOOM_SCALE, value));
+  }
   var dragging = false;
   var moved = false;
   var pointerId = null;
@@ -227,7 +234,7 @@
       started: lastInteractionAt, yaw: yaw, pitch: pitch, zoom: zoom,
       turn: Math.atan2(Math.sin(distance), Math.cos(distance)),
       toPitch: -place.lat * Math.PI / 180,
-      toZoom: Math.max(zoom, Math.min(height * 1.28, width * .85) / Math.max(1, baseRadius))
+      toZoom: clampZoom(Math.max(zoom, Math.min(height * 1.28, width * .85) / Math.max(1, baseRadius)))
     };
     if (reduced.matches) advanceCamera(performance.now());
     if (button._decoded) acknowledgeLabel(button);
@@ -850,9 +857,7 @@
 
   function updatePinch() {
     var scale = Math.pow(touchDistance() / pinchStartDistance, 1.22);
-    var minimum = defaultZoom * .72;
-    var maximum = defaultZoom * 2.15;
-    targetZoom = Math.max(minimum, Math.min(maximum, pinchStartZoom * scale));
+    targetZoom = clampZoom(pinchStartZoom * scale);
   }
 
   function pointerDown(event) {
@@ -944,11 +949,18 @@
   }
 
   function wheel(event) {
-    if (event.ctrlKey || event.metaKey) return;
     cameraMove = null;
-    event.preventDefault();
     lastInteractionAt = performance.now();
     clearMarkerHover();
+    /* a trackpad pinch arrives as a ctrl-wheel. it belongs to the globe, not the
+       browser, so the page never zooms out from under the pointer. */
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      var step = Math.max(-60, Math.min(60, event.deltaY));
+      targetZoom = clampZoom(targetZoom * Math.exp(-step * .009));
+      return;
+    }
+    event.preventDefault();
     var interactionZoom = Math.max(.65, zoom / defaultZoom);
     var sensitivity = .00032 / Math.pow(interactionZoom, 1.45);
     var limit = .05 / Math.pow(interactionZoom, 1.2);
@@ -1027,8 +1039,8 @@
       if (event.key === 'ArrowRight') { event.preventDefault(); yaw += .08; }
       if (event.key === 'ArrowUp') { event.preventDefault(); pitch -= .08; }
       if (event.key === 'ArrowDown') { event.preventDefault(); pitch += .08; }
-      if (event.key === '+' || event.key === '=') { event.preventDefault(); targetZoom = Math.min(8, targetZoom * 1.2); }
-      if (event.key === '-') { event.preventDefault(); targetZoom = Math.max(.65, targetZoom / 1.2); }
+      if (event.key === '+' || event.key === '=') { event.preventDefault(); targetZoom = clampZoom(targetZoom * 1.2); }
+      if (event.key === '-') { event.preventDefault(); targetZoom = clampZoom(targetZoom / 1.2); }
       if (event.key === 'Escape') { selectedId = null; document.activeElement.blur(); }
     });
     document.addEventListener('pointermove', function () { lastInteractionAt = performance.now(); }, { passive: true });
