@@ -34,7 +34,7 @@
   color: var(--green, #74c58d);
   /* shared readable size across all three principal tabs */
   font: 20px/1.18 "Courier New", monospace;
-  touch-action: none;
+  touch-action: pinch-zoom;
   user-select: none;
 }
 
@@ -217,7 +217,7 @@
 
 .worldglass.is-narrow-worldglass {
   font-size: 20px;
-  touch-action: none;
+  touch-action: pinch-zoom;
 
   --worldglass-mobile-glyph: 1;
 }

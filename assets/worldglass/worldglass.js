@@ -64,9 +64,9 @@
   var dragThreshold = 3;
   var selectedId = null;
   var markerHoverId = null;
-  var markerHoverButton = null;
+  var cameraMove = null;
   var lastInteractionAt = performance.now();
-  var visible = true;
+  var visible = false;
   var frameId = 0;
   var lastFrame = 0;
   var settleAt = 0;
@@ -201,24 +201,11 @@
     button.type = 'button';
     button.className = 'worldglass-label';
     button.dataset.dock = String(index);
-    button.addEventListener('pointerenter', function () {
-      button._shouldReturn = false;
-      clearTimeout(button._returnTimer);
+    function acknowledgeDiscovery() {
       if (button._decoded) acknowledgeLabel(button);
-    });
-    button.addEventListener('pointerleave', function () {
-      button._shouldReturn = true;
-      scheduleLabelReturn(button);
-    });
-    button.addEventListener('focus', function () {
-      button._shouldReturn = false;
-      clearTimeout(button._returnTimer);
-      if (button._decoded) acknowledgeLabel(button);
-    });
-    button.addEventListener('blur', function () {
-      button._shouldReturn = true;
-      scheduleLabelReturn(button);
-    });
+    }
+    button.addEventListener('pointerenter', acknowledgeDiscovery);
+    button.addEventListener('focus', acknowledgeDiscovery);
     button.addEventListener('click', function (event) {
       event.stopPropagation();
       if (moved && event.detail !== 0) return;
@@ -229,19 +216,32 @@
 
   function activateLabel(button) {
     cancelLabelHints();
-    selectedId = button.dataset.eventId;
-    dockNodes.forEach(function (node) {
-      node._shouldReturn = true;
-      if (node.dataset.eventId !== selectedId) {
-        if (node._decoded || node._decoding) encodeLabel(node);
-        return;
-      }
-      if (node._decoded) {
-        acknowledgeLabel(node);
-        scheduleLabelReturn(node);
-      }
-      else decodeLabel(node);
-    });
+    var place = events.find(function (event) { return event.id === button.dataset.eventId; });
+    if (!place) return;
+    selectedId = place.id;
+    lastInteractionAt = performance.now();
+    velocityX = velocityY = 0;
+    var toYaw = -place.lon * Math.PI / 180;
+    var distance = toYaw - yaw;
+    cameraMove = {
+      started: lastInteractionAt, yaw: yaw, pitch: pitch, zoom: zoom,
+      turn: Math.atan2(Math.sin(distance), Math.cos(distance)),
+      toPitch: -place.lat * Math.PI / 180,
+      toZoom: Math.max(zoom, Math.min(height * 1.28, width * .85) / Math.max(1, baseRadius))
+    };
+    if (reduced.matches) advanceCamera(performance.now());
+    if (button._decoded) acknowledgeLabel(button);
+    else decodeLabel(button);
+  }
+
+  function advanceCamera(time) {
+    var move = cameraMove;
+    var t = reduced.matches ? 1 : Math.min(1, Math.max(0, (time - move.started) / 900));
+    var ease = t * t * (3 - 2 * t);
+    yaw = move.yaw + move.turn * ease;
+    pitch = move.pitch + (move.toPitch - move.pitch) * ease;
+    zoom = targetZoom = move.zoom + (move.toZoom - move.zoom) * ease;
+    if (t === 1) cameraMove = null;
   }
 
   function assignLabel(button, event) {
@@ -252,23 +252,18 @@
       return;
     }
     if (button.dataset.eventId === event.id) return;
-    clearTimeout(button._returnTimer);
     button._generation = (button._generation || 0) + 1;
     button._decoded = false;
     button._decoding = false;
-    button._encoding = false;
-    button._decodeAfterEncode = false;
-    button._shouldReturn = true;
     button.classList.remove('is-visible');
     button.classList.remove('is-interactive');
-    button.classList.remove('is-decoded', 'is-decoding', 'is-encoding');
+    button.classList.remove('is-decoded', 'is-decoding');
     button.dataset.eventId = event.id;
     button.setAttribute('aria-label', event.name + ', ' + eventDetail(event));
     button.style.removeProperty('width');
     button.replaceChildren(makeLine(event.name), makeLine(eventDetail(event)));
     requestAnimationFrame(function () {
       button.classList.add('is-visible');
-      if (button.matches(':hover, :focus')) decodeLabel(button);
     });
   }
 
@@ -287,7 +282,7 @@
   function cancelLabelHints() {
     labelHintToken += 1;
     dockNodes.forEach(function (button) {
-      if (button._decoded || button._decoding || button._encoding) return;
+      if (button._decoded || button._decoding) return;
       button.querySelectorAll('.worldglass-glyph').forEach(function (glyph) {
         if (glyph._path) glyph._path.setAttribute('d', glyph._original);
       });
@@ -300,7 +295,7 @@
     var candidates = dockNodes.filter(function (button) {
       return button.classList.contains('is-visible') &&
         button.classList.contains('is-interactive') &&
-        !button._decoded && !button._decoding && !button._encoding;
+        !button._decoded && !button._decoding;
     });
     var button = candidates[Math.floor(Math.random() * candidates.length)];
     var firstLine = button && button.querySelector('.worldglass-line');
@@ -310,10 +305,10 @@
     while (picked.length < count && glyphs.length) picked.push(glyphs.splice(Math.floor(Math.random() * glyphs.length), 1)[0]);
     picked.forEach(function (glyph, glyphIndex) {
       setTimeout(function () {
-        if (hintToken !== labelHintToken || button._decoded || button._decoding || button._encoding) return;
+        if (hintToken !== labelHintToken || button._decoded || button._decoding) return;
         var round = 0;
         var interval = setInterval(function () {
-          if (hintToken !== labelHintToken || button._decoded || button._decoding || button._encoding) {
+          if (hintToken !== labelHintToken || button._decoded || button._decoding) {
             clearInterval(interval);
             return;
           }
@@ -333,19 +328,19 @@
     if (reduced.matches) return;
     var hintToken = ++labelHintToken;
     dockNodes.forEach(function (button) {
-      if (button._decoded || button._decoding || button._encoding) return;
+      if (button._decoded || button._decoding) return;
       button.querySelectorAll('.worldglass-glyph').forEach(function (glyph) {
         if (!glyph._path) return;
         setTimeout(function () {
-          if (hintToken !== labelHintToken || button._decoded || button._decoding || button._encoding) return;
+          if (hintToken !== labelHintToken || button._decoded || button._decoding) return;
           glyph._path.setAttribute('d', runes[runeKeys[Math.floor(Math.random() * runeKeys.length)]]);
         }, Math.random() * 40);
         setTimeout(function () {
-          if (hintToken !== labelHintToken || button._decoded || button._decoding || button._encoding) return;
+          if (hintToken !== labelHintToken || button._decoded || button._decoding) return;
           glyph._path.setAttribute('d', runes[runeKeys[Math.floor(Math.random() * runeKeys.length)]]);
         }, 80 + Math.random() * 40);
         setTimeout(function () {
-          if (hintToken !== labelHintToken || button._decoded || button._decoding || button._encoding) return;
+          if (hintToken !== labelHintToken || button._decoded || button._decoding) return;
           glyph._path.setAttribute('d', glyph._original);
         }, 180);
       });
@@ -394,26 +389,7 @@
   }
 
   function decodeLabel(button) {
-    clearTimeout(button._returnTimer);
-    if (!button.classList.contains('is-visible') || !button.classList.contains('is-interactive') || button._decoded || button._decoding) return;
-    if (button._encoding) {
-      if (button._reverseTimer) return;
-      button._reverseTimer = setTimeout(function () {
-        button._reverseTimer = null;
-        button._motionToken = (button._motionToken || 0) + 1;
-        button.querySelectorAll('.worldglass-glyph').forEach(function (glyph) {
-          glyph.getAnimations().forEach(function (animation) { animation.cancel(); });
-          if (glyph._path) glyph._path.getAnimations().forEach(function (animation) { animation.cancel(); });
-          if (glyph._latin) glyph._latin.getAnimations().forEach(function (animation) { animation.cancel(); });
-          glyph.style.transform = '';
-        });
-        button._encoding = false;
-        button._decoded = false;
-        button.classList.remove('is-encoding');
-        decodeLabel(button);
-      }, reduced.matches ? 0 : 90);
-      return;
-    }
+    if (button._decoded || button._decoding) return;
     button._decoding = true;
     button.classList.add('is-decoding');
     var generation = button._generation;
@@ -428,107 +404,27 @@
     var firstDone = decodeLine(lines[0], 0, instant, token, ['#74c58d', '#fffccc', '#fdfd96', '#fffccc', '#74c58d', '#fdfd96', '#74c58d'], firstStagger);
     var secondDone = decodeLine(lines[1], 0, instant, token, ['#8c8c8c', '#fffccc', '#fdfd96', '#fffccc', '#8c8c8c', '#fdfd96', '#8c8c8c'], secondStagger);
     var decodeDone = Math.max(firstDone, secondDone);
-    setTimeout(function () {
-      if (button._generation !== generation || button._motionToken !== token) return;
-      button._decoded = true;
-      button._decoding = false;
-      button.classList.remove('is-decoding');
-      button.classList.add('is-decoded');
-      if (button._shouldReturn) scheduleLabelReturn(button);
+    if (instant) settleTranslation(button);
+    else setTimeout(function () {
+      if (button._generation === generation && button._motionToken === token) settleTranslation(button);
     }, decodeDone);
   }
 
-  function encodeLine(line, delay, instant, token, palette) {
-    var glyphs = Array.from(line._runes.children);
-    if (instant) {
-      glyphs.forEach(function (glyph) {
-        if (!glyph._path) return;
-        glyph._path.style.opacity = '1';
-        glyph._latin.style.opacity = '0';
-      });
-      return 0;
-    }
-    var stagger = 64;
-    var scramble = 102;
-    var rounds = 5;
-    var fade = 30;
-    var oceanColours = palette;
-    glyphs.forEach(function (glyph, glyphIndex) {
+  function settleTranslation(button) {
+    button._motionToken++;
+    button.querySelectorAll('.worldglass-glyph').forEach(function (glyph) {
       if (!glyph._path) return;
-      setTimeout(function () {
-        if (line.closest('.worldglass-label')._motionToken !== token) return;
-        var latinOpacity = getComputedStyle(glyph._latin).opacity;
-        glyph._latin.animate([{ opacity: latinOpacity }, { opacity: 0 }], { duration: fade * .6, easing: 'ease-out', fill: 'forwards' });
-        setTimeout(function () {
-          var round = 0;
-          glyph._path.setAttribute('d', glyph._original);
-          var runeOpacity = getComputedStyle(glyph._path).opacity;
-          glyph._path.animate([{ opacity: runeOpacity }, { opacity: 1 }], { duration: fade * .4, easing: 'ease-out', fill: 'forwards' });
-          var interval = setInterval(function () {
-            if (line.closest('.worldglass-label')._motionToken !== token) { clearInterval(interval); return; }
-            var decay = 1 - round / rounds;
-            glyph.style.transform = 'translateX(' + ((Math.random() * 2 - 1) * 5 * decay).toFixed(1) + 'px)';
-            glyph._path.style.stroke = oceanColours[round % oceanColours.length];
-            glyph._path.setAttribute('d', runes[runeKeys[Math.floor(Math.random() * runeKeys.length)]]);
-            round += 1;
-            if (round >= rounds) {
-              clearInterval(interval);
-              glyph.style.transform = '';
-              glyph._path.style.removeProperty('stroke');
-              glyph._path.setAttribute('d', glyph._original);
-            }
-          }, scramble);
-        }, fade * .5);
-      }, delay + glyphIndex * stagger);
+      glyph.style.transform = '';
+      glyph._path.style.removeProperty('stroke');
+      glyph._path.getAnimations().forEach(function (animation) { animation.cancel(); });
+      glyph._latin.getAnimations().forEach(function (animation) { animation.cancel(); });
+      glyph._path.style.opacity = '0';
+      glyph._latin.style.opacity = '1';
     });
-    return delay + Math.max(0, glyphs.length - 1) * stagger + rounds * scramble + fade;
-  }
-
-  function scheduleLabelReturn(button) {
-    if (!button._decoded || button._decoding || button._encoding || !button._shouldReturn) return;
-    clearTimeout(button._returnTimer);
-    button._returnTimer = setTimeout(function () { encodeLabel(button); }, 7000);
-  }
-
-  function encodeLabel(button) {
-    clearTimeout(button._returnTimer);
-    clearTimeout(button._reverseTimer);
-    button._reverseTimer = null;
-    if ((!button._decoded && !button._decoding) || button._encoding) return;
-    if (button._decoding) {
-      button._motionToken = (button._motionToken || 0) + 1;
-      button.querySelectorAll('.worldglass-glyph').forEach(function (glyph) {
-        [glyph, glyph._path, glyph._latin].filter(Boolean).forEach(function (part) {
-          var opacity = getComputedStyle(part).opacity;
-          part.getAnimations().forEach(function (animation) {
-            animation.cancel();
-          });
-          if (part === glyph._path || part === glyph._latin) part.style.opacity = opacity;
-        });
-        glyph.style.transform = '';
-      });
-    }
-    button._encoding = true;
+    button._decoded = true;
     button._decoding = false;
-    button._decoded = false;
-    button._decodeAfterEncode = false;
-    button.classList.remove('is-decoded', 'is-decoding');
-    button.classList.add('is-encoding');
-    var generation = button._generation;
-    var lines = button.querySelectorAll('.worldglass-line');
-    var instant = reduced.matches;
-    var token = button._motionToken = (button._motionToken || 0) + 1;
-    var firstDone = encodeLine(lines[0], 0, instant, token, ['#74c58d', '#fffccc', '#fdfd96', '#fffccc', '#74c58d', '#fdfd96', '#74c58d']);
-    var secondDone = encodeLine(lines[1], firstDone + (instant ? 0 : 80), instant, token, ['#8c8c8c', '#fffccc', '#fdfd96', '#fffccc', '#8c8c8c', '#fdfd96', '#8c8c8c']);
-    setTimeout(function () {
-      if (button._generation !== generation || button._motionToken !== token) return;
-      button._encoding = false;
-      button.classList.remove('is-encoding');
-      if (button._decodeAfterEncode || !button._shouldReturn) {
-        button._decodeAfterEncode = false;
-        decodeLabel(button);
-      }
-    }, secondDone);
+    button.classList.remove('is-decoding');
+    button.classList.add('is-decoded');
   }
 
   function eventState(event) {
@@ -576,7 +472,7 @@
   function chooseAssignments(force) {
     if (!force && performance.now() < settleAt) return;
     if (!force && dockNodes.some(function (button) {
-      return button.matches(':hover, :focus') || button._decoded || button._decoding || button._encoding;
+      return button.matches(':hover, :focus') || button._decoded || button._decoding;
     })) return;
     var limit = events.length;
     assignments = events.slice(0, limit).map(function (event) { return event.id; });
@@ -686,14 +582,15 @@
   function drawLeader(state, button, time) {
     if (!button || !button.classList.contains('is-visible')) return;
     var depthOpacity = button._layoutVisible === false ? 0 : state.opacity;
-    var labelOpacity = width < 1200 ? depthOpacity : (state.event.id === selectedId ? 1 : state.opacity);
+    if (state.event.id === selectedId && state.point.z > 0) depthOpacity = 1;
+    var labelOpacity = state.event.id === selectedId ? 1 : depthOpacity;
     button.style.setProperty('--depth-opacity', labelOpacity.toFixed(3));
     var interactive = phoneLabelOrbit()
       ? depthOpacity >= .72
       : compactDesktopWorldglass()
         ? depthOpacity >= .72
         : state.event.id === selectedId || state.opacity >= .55;
-    button.classList.toggle('is-interactive', interactive);
+    button.classList.toggle('is-interactive', interactive || state.event.id === selectedId);
     if (!connectionsIntroducedAt) return;
     var reveal = reduced.matches ? 1 : Math.min(1, Math.max(0, (time - connectionsIntroducedAt) / 360));
     var geometry = leaderGeometry(state, button);
@@ -768,25 +665,10 @@
 
   function updateMarkerHover(event) {
     var button = markerButtonAt(event.clientX, event.clientY);
-    if (button === markerHoverButton) return;
-    if (markerHoverButton) {
-      markerHoverButton._shouldReturn = true;
-      scheduleLabelReturn(markerHoverButton);
-    }
-    markerHoverButton = button;
     markerHoverId = button ? button.dataset.eventId : null;
-    if (!button) return;
-    button._shouldReturn = false;
-    clearTimeout(button._returnTimer);
-    /* a marker hover identifies its route. translation remains a deliberate click or tap. */
   }
 
   function clearMarkerHover() {
-    if (markerHoverButton) {
-      markerHoverButton._shouldReturn = true;
-      scheduleLabelReturn(markerHoverButton);
-    }
-    markerHoverButton = null;
     markerHoverId = null;
   }
 
@@ -818,8 +700,9 @@
     var delta = lastFrame ? Math.min(34, time - lastFrame) : 16;
     lastFrame = time;
     var holding = reduced.matches || dockNodes.some(function (button) { return button.matches(':hover, :focus'); });
-    if (!dragging) {
-      if (!holding && time - lastInteractionAt >= 5000 && Math.abs(velocityX) + Math.abs(velocityY) < .00002) yaw += delta * .000018;
+    if (cameraMove) advanceCamera(time);
+    else if (!dragging) {
+      if (!selectedId && !holding && time - lastInteractionAt >= 5000 && Math.abs(velocityX) + Math.abs(velocityY) < .00002) yaw += delta * .000018;
       else {
         yaw += velocityX * delta / 16;
         pitch += velocityY * delta / 16;
@@ -842,6 +725,7 @@
   function resize(revision) {
     var rect = root.getBoundingClientRect();
     var viewport = window.visualViewport;
+    if (viewport && viewport.scale > 1.01 && width && height) return;
     var mobile = rect.width < 700;
     var transientViewport = mobile && (
       (viewport && viewport.scale > 1.01) ||
@@ -891,6 +775,8 @@
       : compactDesktopWorldglass()
         ? Math.max(64, Math.min(width * .20, (safeBottom - safeTop) * .48))
         : Math.max(64, Math.min(width * .25, (safeBottom - safeTop) * .48, horizontalRadius));
+    // The overview must fit inside the reading area, including the projected limb.
+    baseRadius = Math.min(baseRadius, Math.max(1, fittedRadius * .94) / defaultZoom);
     radius = baseRadius * zoom;
     if (mobile) lastMobileLayout = { width: width, height: height, top: safeTop, bottom: safeBottom, revision: revision || 0 };
     else lastMobileLayout = null;
@@ -899,7 +785,7 @@
 
   function scheduleResize() {
     layoutRevision += 1;
-    if (layoutFrame) return;
+    if (!visible || layoutFrame) return;
     layoutFrame = requestAnimationFrame(function () {
       layoutFrame = 0;
       var revision = layoutRevision;
@@ -970,6 +856,7 @@
   }
 
   function pointerDown(event) {
+    cameraMove = null;
     lastInteractionAt = performance.now();
     clearMarkerHover();
     if (event.pointerType === 'touch' && narrowWorldglass()) {
@@ -1057,13 +944,11 @@
   }
 
   function wheel(event) {
+    if (event.ctrlKey || event.metaKey) return;
+    cameraMove = null;
     event.preventDefault();
     lastInteractionAt = performance.now();
     clearMarkerHover();
-    if (event.ctrlKey || event.metaKey) {
-      targetZoom = Math.max(.65, Math.min(8, targetZoom * Math.exp(-event.deltaY * .012)));
-      return;
-    }
     var interactionZoom = Math.max(.65, zoom / defaultZoom);
     var sensitivity = .00032 / Math.pow(interactionZoom, 1.45);
     var limit = .05 / Math.pow(interactionZoom, 1.2);
@@ -1137,6 +1022,7 @@
     root.addEventListener('keydown', function (event) {
       lastInteractionAt = performance.now();
       if (event.metaKey || event.ctrlKey) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Escape'].includes(event.key)) cameraMove = null;
       if (event.key === 'ArrowLeft') { event.preventDefault(); yaw -= .08; }
       if (event.key === 'ArrowRight') { event.preventDefault(); yaw += .08; }
       if (event.key === 'ArrowUp') { event.preventDefault(); pitch -= .08; }
@@ -1154,25 +1040,40 @@
     }
     addEventListener('pageshow', scheduleResize);
     if (window.ResizeObserver) new ResizeObserver(scheduleResize).observe(root);
-    document.addEventListener('visibilitychange', function () {
-      visible = !document.hidden;
-      if (visible && !frameId) { lastFrame = 0; frameId = requestAnimationFrame(animate); }
-    });
-    document.addEventListener('activeScreenChanged', function (event) {
-      if (event.detail && event.detail.id === screen.id) startIntroduction();
-    });
-    if (portfolioIsActive(screen)) startIntroduction();
+    var intersects = true;
+    function updateActivity() {
+      var active = portfolioIsActive(screen) && !document.hidden && intersects;
+      if (active === visible) return;
+      visible = active;
+      if (!active) {
+        cancelAnimationFrame(frameId);
+        cancelAnimationFrame(layoutFrame);
+        frameId = layoutFrame = 0;
+        return;
+      }
+      lastFrame = 0;
+      resize(layoutRevision);
+      startIntroduction();
+      frameId = requestAnimationFrame(animate);
+    }
+    document.addEventListener('visibilitychange', updateActivity);
+    document.addEventListener('activeScreenChanged', updateActivity);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting && !document.hidden;
-        if (visible && !frameId) { lastFrame = 0; frameId = requestAnimationFrame(animate); }
+        intersects = entries[0].isIntersecting;
+        updateActivity();
       }).observe(root);
     }
-    reduced.addEventListener('change', function () { dockNodes.forEach(encodeLabel); });
-    resize(layoutRevision);
+    reduced.addEventListener('change', function () {
+      if (reduced.matches) {
+        if (cameraMove) advanceCamera(performance.now());
+        dockNodes.filter(function (button) { return button._decoding; }).forEach(settleTranslation);
+      }
+      scheduleLabelShimmer();
+    });
+    updateActivity();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleResize);
     scheduleLabelShimmer();
-    frameId = requestAnimationFrame(animate);
   }
 
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', mount, { once: true });
